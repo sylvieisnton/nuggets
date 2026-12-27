@@ -1,0 +1,315 @@
+@use '../../styles/mixins' as *;
+
+.nuggets-page-theme-list {
+	display: grid;
+	gap: var(--pad-field);
+}
+
+.nuggets-page-theme-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding: var(--pad-field);
+	background: var(--chrome-well);
+	border: 1px solid var(--op-line);
+	border-radius: var(--control-radius);
+	transition:
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out;
+
+	&.active {
+		border-color: color-mix(in srgb, var(--op-accent) 55%, var(--op-control-line));
+	}
+}
+
+.nuggets-page-theme-swatch {
+	position: relative;
+	flex: none;
+	width: 38px;
+	height: 38px;
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--radius-sm);
+
+	&::after {
+		content: '';
+		position: absolute;
+		right: 4px;
+		bottom: 4px;
+		width: 10px;
+		height: 10px;
+		background: var(--theme-accent, var(--op-accent));
+		border: 1px solid #ffffff55;
+		border-radius: var(--radius-xs);
+	}
+}
+
+.nuggets-page-theme-copy {
+	display: grid;
+	flex: 1 1 120px;
+	gap: 2px;
+	min-width: 0;
+}
+
+.nuggets-page-theme-name {
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 570;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nuggets-page-theme-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-inline-start: auto;
+}
+
+.nuggets-page-theme-action {
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	color: var(--chrome-text);
+	background: var(--op-raised);
+	border: 1px solid var(--op-control-line);
+	@include control-text;
+	transition:
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out,
+		color 0.15s ease-out;
+
+	&:hover:not(:disabled) {
+		background: var(--chrome-selected);
+	}
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+}
+
+.nuggets-page-theme-badge {
+	align-self: center;
+	padding: 4px 8px;
+	color: var(--chrome-on-accent);
+	background: var(--op-accent);
+	border-radius: var(--radius-xs);
+	font-size: var(--control-font-size-sm);
+	font-weight: 600;
+}
+
+.nuggets-page-custom-theme-empty {
+	margin: 0;
+	color: var(--op-muted);
+	font-size: 12px;
+}
+
+.nuggets-page-custom-theme {
+	display: grid;
+	gap: 0;
+	margin-top: var(--pad-panel);
+	padding-top: var(--pad-panel);
+	border-top: 1px solid var(--op-line);
+}
+
+.nuggets-page-custom-theme-head {
+	@include flex-between;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+
+.nuggets-page-custom-theme-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 620;
+}
+
+.nuggets-page-field.wallpaper-row input[type='color'],
+.nuggets-page-custom-theme input[type='color'] {
+	flex: none;
+	justify-self: end;
+	width: 42px;
+	height: var(--control-size);
+	padding: var(--pad-control);
+	background: var(--chrome-well);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--control-radius);
+	cursor: pointer;
+}
+
+.nuggets-page-field.wallpaper-row input[type='color']:focus-visible,
+.nuggets-page-custom-theme input[type='color']:focus-visible {
+	@include focus-ring(var(--op-accent));
+}
+
+.nuggets-page-custom-theme-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pad-field);
+	padding-top: var(--pad-field);
+	border-top: 1px solid var(--op-line);
+}
+
+.nuggets-page-custom-theme-status {
+	flex: 1 1 160px;
+	margin: 0;
+	color: var(--op-muted);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.nuggets-page-preview {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	gap: var(--pad-control);
+	aspect-ratio: 16 / 9;
+	width: min(100%, 520px);
+	min-height: 168px;
+	max-height: 280px;
+	margin-inline: auto;
+	padding: var(--pad-field);
+	overflow: hidden;
+	color: var(--preview-ink, #f6f3fa);
+	background: var(
+		--preview-background,
+		center / cover no-repeat url('/backgrounds/nuggets.jpeg') #11131d
+	);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--radius-lg);
+}
+
+.nuggets-page-preview-center {
+	display: grid;
+	place-self: center;
+	gap: var(--pad-field);
+	width: min(100%, 360px);
+}
+
+.nuggets-page-preview-brand {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--pad-control);
+	font-size: clamp(20px, 4.5cqi, 32px);
+	font-weight: 610;
+	letter-spacing: -0.055em;
+
+	img {
+		width: 1.04em;
+	}
+}
+
+.nuggets-page-preview {
+	:is(.nuggets-page-preview-brand, .nuggets-page-preview-clock) {
+		text-shadow: 0 2px 8px #090a13;
+	}
+
+	&[data-shadow='off'] :is(.nuggets-page-preview-brand, .nuggets-page-preview-clock) {
+		text-shadow: none;
+	}
+}
+
+.nuggets-page-preview-search,
+.nuggets-page-preview-shortcut,
+.nuggets-page-preview-customize {
+	background: var(--chrome-surface);
+	border: 1px solid var(--chrome-line);
+	border-radius: var(--radius-md);
+}
+
+.nuggets-page-preview-search {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--pad-control);
+	padding: 3px var(--pad-control);
+	color: var(--preview-muted);
+	background: var(--chrome-well);
+	font-size: 12px;
+}
+
+.nuggets-page-preview-go,
+.nuggets-page-preview-shortcut {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+}
+
+.nuggets-page-preview-go {
+	width: 24px;
+	color: var(--preview-accent, var(--op-accent));
+	background: var(--chrome-hover);
+	border-radius: var(--radius-sm);
+}
+
+.nuggets-page-preview-shortcuts {
+	display: flex;
+	justify-content: center;
+	gap: var(--pad-field);
+}
+
+.nuggets-page-preview-shortcut {
+	width: 30px;
+	color: var(--preview-muted);
+}
+
+.nuggets-page-preview-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--pad-control);
+	font-size: 12px;
+}
+
+.nuggets-page-preview-customize {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--pad-control);
+	margin-inline-start: auto;
+	padding: 4px var(--pad-control);
+	color: var(--preview-ink);
+}
+
+.nuggets-page-toggle {
+	appearance: none;
+	display: flex;
+	align-items: center;
+	flex: none;
+	width: 38px;
+	height: 22px;
+	margin: 0;
+	padding: 3px;
+	color: var(--chrome-text);
+	background: var(--chrome-selected);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+	transition:
+		background-color 140ms ease-out,
+		border-color 140ms ease-out,
+		color 140ms ease-out;
+
+	&::before {
+		content: '';
+		width: 14px;
+		height: 14px;
+		background: currentColor;
+		border-radius: var(--radius-xs);
+		transform: translateX(0);
+		transition: transform 140ms ease-out;
+	}
+
+	&:checked {
+		color: var(--chrome-on-accent);
+		background: var(--op-accent);
+
+		&::before {
+			transform: translateX(16px);
+		}
+	}
+}
+
+:is(.nuggets-page-shell, .customize-sidebar) .nuggets-page-toggle:focus-visible {
+	outline-offset: 2px;
+}

@@ -1,0 +1,162 @@
+@use '../../styles/mixins' as *;
+
+@include pages-below(620px) {
+	.nuggets-page-shell {
+		--page-padding: 20px;
+		--page-gap: 14px;
+		--page-card-padding: 16px;
+		--op-nav-rail-gap: 5px;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+
+	.nuggets-page-sidebar {
+		padding: 8px;
+		border-inline-end: 0;
+		border-bottom: 1px solid var(--op-line);
+	}
+
+	.nuggets-page-brand {
+		display: none;
+	}
+
+	.nuggets-page-nav {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		align-items: start;
+
+		&::before {
+			display: none;
+		}
+	}
+
+	.nuggets-page-nav-section {
+		align-content: start;
+	}
+
+	.nuggets-page-nav-row {
+		margin-inline-start: 0;
+	}
+
+	.nuggets-page-nav-item {
+		justify-content: center;
+		gap: var(--control-gap);
+		padding: var(--control-padding);
+	}
+
+	.nuggets-page-nav-toggle {
+		width: 22px;
+		min-height: 22px;
+		align-self: center;
+	}
+
+	.nuggets-page-nav-children {
+		padding-inline-start: calc(1px + var(--op-nav-rail-gap));
+
+		&::before {
+			inset-inline-start: 0;
+		}
+	}
+
+	.nuggets-page-nav-subitem {
+		--nav-subitem-pad-inline: 4px;
+		--nav-folder-indent: 8px;
+	}
+
+	.nuggets-page-nav-row:has(> .nuggets-page-nav-item[aria-current='page'])::before {
+		content: '';
+		position: absolute;
+		inset: auto 25% 0;
+		height: 2px;
+		border-radius: var(--control-radius);
+		background: var(--op-nav-indicator);
+		pointer-events: none;
+	}
+
+	.nuggets-page-nav-item[aria-current='page']::before {
+		content: none;
+	}
+}
+
+@include pages-below(480px) {
+	.nuggets-page-field.wallpaper-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+
+		select,
+		input[type='text'] {
+			justify-self: stretch;
+		}
+
+		input[type='color'] {
+			justify-self: start;
+		}
+	}
+}
+
+@include pages-below(390px) {
+	.nuggets-page-search {
+		flex-basis: 130px;
+	}
+
+	.nuggets-page-entry:has(.nuggets-page-timestamp) {
+		flex-wrap: wrap;
+		row-gap: 0;
+	}
+
+	.nuggets-page-timestamp {
+		order: 1;
+		width: calc(100% - var(--page-entry-offset));
+		margin: 0 0 5px var(--page-entry-offset);
+		padding: 0;
+	}
+}
+
+@include pages-below(359px) {
+	.nuggets-page-nav {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@include forced-colors {
+	.nuggets-page-toggle {
+		appearance: auto;
+
+		&::before {
+			display: none;
+		}
+	}
+
+	.nuggets-page-nav::before,
+	.nuggets-page-nav-children::before,
+	.nuggets-page-nav-item[aria-current='page']::before,
+	.nuggets-page-nav-subitem[aria-current='true']::before,
+	.nuggets-page-nav-row:has(> .nuggets-page-nav-item[aria-current='page'])::before {
+		background: CanvasText;
+	}
+}
+
+#internal[data-tone='light'][data-shadow='on']
+	:is(
+		.nuggets-page-title,
+		.nuggets-page-status,
+		.nuggets-page-empty,
+		.nuggets-page-games-jump-title
+	) {
+	color: #f6f3fa;
+	text-shadow: 0 1px 6px #090a13;
+}
+
+#internal[data-tone='light'] .nuggets-page-games-category {
+	text-shadow: none;
+}
+
+:root[data-chrome-scheme='light']
+	.nuggets-page-preview
+	:is(
+		.nuggets-page-preview-search,
+		.nuggets-page-preview-shortcut,
+		.nuggets-page-preview-customize
+	) {
+	color: var(--chrome-muted);
+	text-shadow: none;
+}

@@ -1,0 +1,223 @@
+@use '../styles/mixins' as *;
+
+.tab-group-header {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex: none;
+	width: auto;
+	height: auto;
+	max-width: 180px;
+	min-height: var(--control-size);
+	padding: 0 8px;
+	color: var(--chrome-text);
+	background: color-mix(in srgb, var(--group-color, #4f8cff) 20%, var(--chrome-surface));
+	border: 1px solid color-mix(in srgb, var(--group-color, #4f8cff) 55%, transparent);
+	border-radius: var(--control-radius);
+	font-size: var(--control-font-size-sm);
+	font-weight: 600;
+	white-space: nowrap;
+
+	#tabs > &:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--group-color, #4f8cff) 30%, var(--chrome-surface));
+		color: var(--chrome-text);
+	}
+
+	&:focus-visible {
+		@include focus-ring;
+	}
+
+	&.active {
+		border-color: var(--group-color, #4f8cff);
+	}
+}
+
+.tab-group-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	@include round-corners(50%);
+	background: var(--group-color, #4f8cff);
+}
+
+.tab-group-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tab-group-count {
+	flex: none;
+	color: var(--chrome-muted);
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+
+.tab-group-chevron {
+	display: inline-flex;
+	flex: none;
+	color: var(--chrome-muted);
+	transition: transform 120ms ease-out;
+
+	svg {
+		width: 12px;
+		height: 12px;
+	}
+
+	.tab-group-header[aria-expanded='false'] & {
+		transform: rotate(-90deg);
+	}
+}
+
+.strip .tab.grouped {
+	box-shadow: inset 0 -2px 0 var(--group-color, #4f8cff);
+
+	@supports (selector(:has(*))) {
+		&:not(.active) {
+			border-color: color-mix(in srgb, var(--group-color, #4f8cff) 35%, transparent);
+		}
+	}
+}
+
+.tab.group-hidden {
+	display: none;
+}
+
+@include pointer-fine {
+	.vertical .tab-group-header {
+		width: 100%;
+		max-width: none;
+		justify-content: flex-start;
+	}
+
+	.vertical .tab-group-name {
+		flex: 1;
+	}
+
+	.vertical .strip .tab.grouped {
+		box-shadow: inset 3px 0 0 var(--group-color, #4f8cff);
+	}
+
+	.tabs-collapsed .tab-group-header {
+		justify-content: center;
+		padding: 0;
+	}
+
+	.tabs-collapsed .tab-group-name,
+	.tabs-collapsed .tab-group-count,
+	.tabs-collapsed .tab-group-chevron {
+		display: none;
+	}
+}
+
+.tab-group-dialog {
+	form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--pad-panel);
+	}
+
+	.heading {
+		align-items: center;
+	}
+
+	.tab-group-close {
+		width: var(--control-size);
+		padding: 0;
+
+		svg {
+			@include square;
+		}
+	}
+}
+
+.tab-group-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.tab-group-field > span,
+.tab-group-fieldset legend {
+	padding-inline: 2px;
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+	font-weight: 500;
+}
+
+.tab-group-field input {
+	width: 100%;
+}
+
+.tab-group-fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.tab-group-colors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.tab-group-color {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 8px;
+	color: var(--chrome-text);
+	border: 1px solid var(--chrome-line);
+	@include round-corners;
+	font-size: var(--control-font-size-sm);
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		border-color 0.15s;
+
+	&:has(input:checked) {
+		background: color-mix(in srgb, var(--group-swatch) 22%, transparent);
+		border-color: var(--group-swatch);
+	}
+
+	&:has(input:focus-visible) {
+		@include focus-ring($offset: 1px);
+	}
+}
+
+body > dialog.tab-group-dialog .tab-group-colors input[type='radio'] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	opacity: 0;
+	pointer-events: none;
+	border: 0;
+	background: none;
+}
+
+.tab-group-swatch {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	@include round-corners(50%);
+	background: var(--group-swatch);
+}
+
+.tab-group-error {
+	margin: 0;
+	color: #ff9b9b;
+	font-size: var(--control-font-size);
+	line-height: 1.35;
+}
+
+.tab-group-dialog .dialog-actions {
+	justify-content: flex-end;
+}

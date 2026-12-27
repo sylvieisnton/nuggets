@@ -1,0 +1,120 @@
+@use '../mixins' as *;
+
+.dialog-actions,
+.heading {
+	justify-content: space-between;
+}
+
+body > dialog {
+	width: var(--dialog-width);
+	padding: var(--pad-dialog);
+	max-height: var(--dialog-max-height);
+}
+
+body > dialog::backdrop,
+body > .start-dialog::backdrop,
+.tab-search::backdrop {
+	background: var(--surface-backdrop);
+	backdrop-filter: var(--surface-blur);
+}
+
+body > dialog {
+	h2 {
+		font-size: 18px;
+		margin: 0;
+		font-weight: 600;
+	}
+
+	button {
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		font-size: var(--control-font-size);
+		font-weight: var(--control-font-weight);
+		border-radius: var(--control-radius);
+	}
+}
+
+.start-dialog .heading button {
+	width: var(--control-size);
+	padding: 0;
+
+	svg {
+		@include square;
+	}
+}
+
+body > dialog:not(.tab-search) {
+	input:not([type='checkbox'], [type='color']),
+	select {
+		background-color: var(--chrome-well);
+		border: 1px solid var(--edge);
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		border-radius: var(--control-radius);
+		font-size: var(--control-font-size);
+	}
+
+	select {
+		width: 150px;
+		max-width: 46%;
+	}
+
+	input:focus {
+		border-color: var(--accent);
+	}
+}
+
+body > dialog input[type='checkbox'] {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	accent-color: var(--accent);
+}
+
+#content form {
+	align-items: stretch;
+	flex-direction: column;
+	gap: var(--pad-panel);
+	padding: 0;
+}
+
+.dialog-actions {
+	display: flex;
+	gap: var(--control-gap);
+}
+
+.primary {
+	margin-left: auto;
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	@include control-text;
+	background: var(--accent);
+	color: var(--chrome-on-accent);
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--accent) 82%, white);
+	}
+}
+
+#toast {
+	position: fixed;
+	left: 50%;
+	bottom: 25px;
+	width: max-content;
+	max-width: min(560px, #{'calc(100vw - 28px)'});
+	transform: translateX(-50%);
+	padding: var(--pad-panel);
+	font-size: 13px;
+	text-align: center;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+}
+
+#new-tab {
+	order: 1;
+}
+
+#tab-rail,
+#tab-resize {
+	display: none;
+}

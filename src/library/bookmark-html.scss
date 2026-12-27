@@ -1,0 +1,110 @@
+@use '../styles/mixins' as *;
+
+.nuggets-page-import-description {
+	margin: 0;
+	color: var(--op-muted);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.nuggets-page-import-drop {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 14px;
+	padding: 14px;
+	background: var(--op-glass-well);
+	border: 1px dashed var(--op-control-line);
+	border-radius: var(--radius-md);
+	transition:
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out;
+
+	> .nuggets-page-glyph {
+		color: var(--op-accent);
+	}
+}
+
+.nuggets-page-import-drop-copy {
+	display: grid;
+	gap: 2px;
+	flex: 1 1 220px;
+	min-width: 0;
+
+	strong {
+		font-size: 13px;
+		font-weight: 600;
+	}
+}
+
+.nuggets-page-import-drop-hint {
+	color: var(--op-muted);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.nuggets-page-import-drop .nuggets-page-button {
+	margin-inline-start: auto;
+}
+
+.nuggets-page-shell.nuggets-page-drop-active .nuggets-page-import-drop {
+	background: color-mix(in srgb, var(--op-accent) 14%, var(--op-glass-well));
+	border-color: var(--op-accent);
+	border-style: solid;
+
+	> .nuggets-page-glyph {
+		color: var(--op-accent);
+	}
+}
+
+.nuggets-page-import-status {
+	margin: 0;
+	padding: 10px 12px;
+	color: var(--chrome-text);
+	font-size: 12px;
+	line-height: 1.5;
+	background: var(--op-raised);
+	border: 1px solid var(--op-line);
+	border-radius: var(--radius-md);
+	overflow-wrap: anywhere;
+}
+
+.nuggets-page-import-guide {
+	padding-top: 4px;
+	color: var(--op-muted);
+	font-size: 12px;
+	line-height: 1.5;
+
+	h3 {
+		margin: 0 0 4px;
+		@include group-label;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 3px;
+	}
+
+	li {
+		overflow-wrap: anywhere;
+	}
+
+	strong {
+		color: var(--chrome-text);
+		font-weight: 600;
+	}
+}
+
+@include pages-below(480px) {
+	.nuggets-page-import-drop {
+		align-items: flex-start;
+
+		.nuggets-page-button {
+			width: 100%;
+			margin-inline-start: 0;
+		}
+	}
+}

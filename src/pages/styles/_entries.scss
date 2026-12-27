@@ -1,0 +1,231 @@
+@use '../../styles/mixins' as *;
+
+.nuggets-page-card {
+	min-width: 0;
+	padding: var(--page-card-padding);
+	gap: calc(var(--page-card-padding) / 2);
+	background: var(--op-glass);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--radius-lg);
+	transition:
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out;
+
+	> .nuggets-page-button {
+		margin-block: 12px 0;
+	}
+}
+
+.nuggets-page-group-title {
+	margin: 0;
+	@include group-label;
+}
+
+.nuggets-page-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.nuggets-page-entry,
+.nuggets-page-field {
+	display: flex;
+	align-items: center;
+	gap: clamp(10px, 1.4cqi, 14px);
+	min-width: 0;
+	border-top: 1px solid var(--op-line);
+}
+
+.nuggets-page-entry {
+	padding: var(--page-entry-padding);
+}
+
+.nuggets-page-visit {
+	display: flex;
+	align-items: center;
+	flex: 1;
+	justify-content: flex-start;
+	gap: var(--page-entry-gap);
+	min-width: 0;
+	min-height: 48px;
+	padding: var(--pad-field);
+	@include control-text;
+	text-align: start;
+}
+
+.nuggets-page-site-icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: var(--page-site-icon-size);
+	height: var(--page-site-icon-size);
+	color: var(--op-muted);
+
+	img {
+		width: 17px;
+		height: 17px;
+		object-fit: contain;
+
+		&.dark-icon {
+			@include dark-icon-plate;
+		}
+	}
+}
+
+.nuggets-page-entry-copy {
+	flex: 1;
+	min-width: 0;
+}
+
+.nuggets-page-entry-title,
+.nuggets-page-entry-copy .nuggets-page-detail {
+	display: block;
+	@include truncate;
+}
+
+.nuggets-page-entry-title,
+.nuggets-page-field-title {
+	font-size: 14px;
+	font-weight: 550;
+}
+
+.nuggets-page-detail,
+.nuggets-page-timestamp {
+	display: block;
+	color: var(--op-muted);
+	font-size: 12px;
+}
+
+.nuggets-page-detail {
+	margin-top: 4px;
+	line-height: 1.45;
+}
+
+.nuggets-page-value {
+	display: block;
+	margin-top: 4px;
+	color: inherit;
+	font-size: 12px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.nuggets-page-timestamp {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.nuggets-page-timestamp-size {
+	font-size: var(--control-font-size-sm);
+	opacity: 0.8;
+}
+
+.nuggets-page-entry-actions {
+	display: flex;
+	flex: none;
+	gap: 6px;
+}
+
+.nuggets-page-icon-button {
+	@include square(var(--control-size));
+	color: var(--op-muted);
+}
+
+.nuggets-page-empty {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 8px 12px;
+	padding: var(--pad-dialog);
+	border-block: 1px solid var(--op-line);
+
+	.nuggets-page-glyph {
+		color: var(--op-muted);
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 16px;
+		font-weight: 620;
+	}
+}
+
+.nuggets-page-field {
+	justify-content: space-between;
+	min-height: var(--page-field-height);
+	padding-block: var(--pad-field);
+
+	select {
+		flex: none;
+		width: 260px;
+		min-height: var(--control-size);
+		max-width: 46%;
+		padding: var(--control-padding);
+		font-size: var(--control-font-size);
+		background-color: var(--chrome-well);
+		border: 1px solid var(--op-control-line);
+		border-radius: var(--control-radius);
+		transition:
+			background-color 0.15s ease-out,
+			border-color 0.15s ease-out;
+	}
+}
+
+.nuggets-page-field-copy {
+	flex: 1;
+	min-width: 0;
+}
+
+.nuggets-page-field.wallpaper-row {
+	display: grid;
+	grid-template-columns: minmax(140px, 1fr) minmax(0, 260px);
+	align-items: center;
+	gap: clamp(10px, 1.4cqi, 14px);
+	padding-block: var(--pad-field);
+
+	.nuggets-page-field-copy {
+		min-width: 0;
+	}
+
+	select {
+		justify-self: end;
+		width: 100%;
+		max-width: none;
+	}
+
+	input[type='text'] {
+		justify-self: end;
+		width: 100%;
+		min-width: 0;
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		@include form-control(var(--op-control-line));
+
+		&::placeholder {
+			color: var(--op-muted);
+		}
+
+		&:focus-visible {
+			@include focus-ring(var(--op-accent));
+		}
+	}
+}
+
+.nuggets-page-field-description {
+	display: block;
+	margin-top: 4px;
+	color: var(--op-muted);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.nuggets-page-hint {
+	margin: 0 0 12px;
+	color: var(--op-muted);
+	font-size: 12px;
+	line-height: 1.45;
+}

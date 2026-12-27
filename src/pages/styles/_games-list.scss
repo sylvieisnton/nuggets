@@ -1,0 +1,207 @@
+@use '../../styles/mixins' as *;
+
+.nuggets-page-games {
+	display: grid;
+	min-width: 0;
+	gap: var(--pad-panel);
+}
+
+.nuggets-page-games-header {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--pad-field);
+	padding-bottom: var(--pad-field);
+	border-bottom: 1px solid var(--op-line);
+}
+
+.nuggets-page-games-search {
+	flex: 1 1 140px;
+	max-width: none;
+}
+
+.nuggets-page-games-sort {
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	padding-inline-end: calc(var(--pad-field) + var(--control-icon-size) + 4px);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--control-radius);
+	background-color: var(--op-glass-well);
+	font-size: var(--control-font-size);
+}
+
+.nuggets-page-games-count {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--control-size);
+	padding: 0 14px;
+	color: var(--op-muted);
+	background: var(--chrome-well);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--control-radius);
+	font-size: 12px;
+	font-weight: 550;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.nuggets-page-games-filter-row,
+.nuggets-page-games-categories {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.nuggets-page-games-category {
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	color: var(--op-muted);
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--control-radius);
+	background: var(--chrome-well);
+
+	&:hover:not(:disabled),
+	&.is-active {
+		border-color: var(--op-accent);
+	}
+
+	&.is-active {
+		background: var(--op-raised);
+		color: var(--op-accent);
+
+		&:hover {
+			background: var(--op-raised);
+		}
+	}
+}
+
+.nuggets-page-games-grid {
+	position: relative;
+	height: clamp(240px, 58vh, 680px);
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+
+	&:focus-visible {
+		@include focus-ring(var(--op-accent));
+	}
+}
+
+.nuggets-page-games-spacer {
+	position: relative;
+}
+
+.nuggets-page-games-card {
+	position: absolute;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: 0;
+	overflow: hidden;
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--radius-md);
+	background: var(--op-glass);
+	text-align: start;
+	transition:
+		background 0.15s,
+		border-color 0.15s,
+		transform 0.18s;
+
+	&:hover:not(:disabled) {
+		border-color: var(--op-accent);
+		background: var(--op-raised);
+		transform: translateY(-2px);
+	}
+}
+
+.nuggets-page-games-preview {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	color: white;
+	background:
+		radial-gradient(ellipse at top left, #{'hsl(var(--game-hue) 65% 38%)'}, transparent 74%),
+		linear-gradient(
+			140deg,
+			#{'hsl(var(--game-hue) 54% 27%)'},
+			#{'hsl(calc(var(--game-hue) + 56) 57% 22%)'}
+		);
+}
+
+.nuggets-page-games-preview-image {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.nuggets-page-games-preview-initials {
+	font-size: 24px;
+	font-weight: 670;
+	letter-spacing: 0.035em;
+}
+
+.nuggets-page-games-preview-icon {
+	width: 44px;
+	height: 44px;
+	padding: 5px;
+	border-radius: var(--radius-md);
+	background: color-mix(in srgb, white 90%, var(--chrome-menu));
+	object-fit: contain;
+}
+
+.nuggets-page-games-info {
+	width: 100%;
+	min-width: 0;
+	padding: var(--pad-control) var(--pad-field);
+}
+
+.nuggets-page-games-title,
+.nuggets-page-games-host {
+	@include truncate;
+}
+
+.nuggets-page-games-title {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.nuggets-page-games-host {
+	display: flex;
+	align-items: center;
+	gap: var(--control-gap);
+	margin-top: 2px;
+	color: var(--op-muted);
+	font-size: var(--control-font-size-sm);
+}
+
+.nuggets-page-games-provider {
+	flex: none;
+	font-weight: 560;
+}
+
+.nuggets-page-games-site {
+	min-width: 0;
+	@include truncate;
+}
+
+.nuggets-page-games-empty {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--op-muted);
+	font-size: 14px;
+}

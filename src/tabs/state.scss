@@ -1,0 +1,41 @@
+@use '../styles/mixins' as *;
+
+.tab.playing .tab-mute {
+	display: inline-flex;
+}
+
+.tab-mute {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	border-radius: var(--radius-xs);
+
+	&:hover {
+		background: var(--chrome-hover);
+	}
+}
+
+.tab-sleep {
+	@include tab-indicator(sleeping) {
+		color: var(--chrome-muted);
+	}
+}
+
+.tab.sleeping .tab-icon,
+.tab.sleeping .tab-title {
+	opacity: 0.55;
+}
+
+.tab.pinned,
+.tabs-collapsed .tab {
+	position: relative;
+
+	:is(.tab-mute, .tab-sleep) {
+		@include tab-badge;
+	}
+
+	:is(.tab-mute, .tab-sleep) svg {
+		width: 10px;
+		height: 10px;
+	}
+}

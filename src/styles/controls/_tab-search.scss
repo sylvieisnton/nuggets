@@ -1,0 +1,92 @@
+@use '../mixins' as *;
+
+.tab-search {
+	width: min(560px, #{'calc(100vw - 28px)'});
+	max-height: min(560px, var(--dialog-max-height));
+	padding: 0;
+	overflow: hidden;
+
+	input {
+		width: 100%;
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		font-size: var(--control-font-size);
+		color: var(--chrome-text);
+		background: var(--chrome-well);
+		border-bottom: 1px solid var(--chrome-line);
+		outline: 0;
+	}
+}
+
+.tab-search-list {
+	max-height: min(480px, 60dvh);
+	overflow: auto;
+	padding: var(--pad-control);
+}
+
+.tab-search-row {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	width: 100%;
+	min-height: var(--control-size);
+	gap: var(--control-gap);
+	padding: 0 12px;
+	text-align: left;
+	border-radius: var(--control-radius);
+	transition:
+		background 90ms ease-out,
+		color 0.15s;
+
+	&.highlighted {
+		background: var(--chrome-selected);
+	}
+
+	&.highlighted:hover,
+	&:active:hover {
+		background: var(--chrome-selected);
+	}
+}
+
+.tab-opening {
+	animation: tab-open 140ms ease-out;
+}
+
+.tab-search-icon {
+	@include grid-icon-slot;
+}
+
+.tab-search-copy {
+	display: grid;
+	align-content: center;
+	flex: 1;
+	min-width: 0;
+	min-height: var(--control-size);
+}
+
+.tab-search-title,
+.tab-search-url {
+	min-width: 0;
+	@include truncate;
+}
+
+.tab-search-title {
+	font-size: var(--control-font-size);
+}
+
+.tab-search-url {
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+}
+
+.tab-search-state {
+	flex: none;
+	color: var(--accent);
+	font-size: var(--control-font-size-sm);
+}
+
+.tab-search-empty {
+	padding: var(--pad-panel);
+	color: var(--chrome-muted);
+	text-align: center;
+}

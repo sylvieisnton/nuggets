@@ -1,0 +1,290 @@
+@use './mixins' as *;
+
+@mixin stop-motion {
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.01ms !important;
+}
+
+:root {
+	--font: system-ui, sans-serif;
+	font-family: var(--font);
+	font-size: 14px;
+	color: var(--chrome-text);
+	color-scheme: dark;
+	--accent: #ff9362;
+	--page-background: #10121b;
+	--edge: #ffffff20;
+	--chrome-strip: #17161b;
+	--chrome-surface: #1d1c22;
+	--chrome-well: #131217;
+	--chrome-menu: #232228;
+	--chrome-selected: #302d35;
+	--chrome-hover: #ffffff0e;
+	--chrome-line: #ffffff16;
+	--chrome-text: #e9e6ed;
+	--chrome-muted: #b1acba;
+	--chrome-on-accent: #17121a;
+	--radius-xs: 5px;
+	--radius-sm: 8px;
+	--radius-md: 10px;
+	--radius-lg: 14px;
+	--radius-pill: 999px;
+	--pad-control: 8px;
+	--pad-field: 10px;
+	--pad-panel: 14px;
+	--pad-dialog: 20px;
+	--dialog-width: min(420px, calc(100vw - 28px));
+	--dialog-max-height: 80dvh;
+	--popup-width: 320px;
+	--popup-inset: 16px;
+	--select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23b1acba' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--panel-shadow: 0 12px 32px #05060c80;
+	--backdrop: #070812a6;
+	--surface-shadow: var(--panel-shadow);
+	--surface-radius: var(--radius-lg);
+	--surface-backdrop: var(--backdrop);
+	--surface-blur: blur(4px);
+	--surface-animation: pop-in 120ms ease-out;
+	--dialog-animation: dialog-in 150ms ease-out;
+	--backdrop-animation: backdrop-in 150ms ease-out;
+	--control-size: 32px;
+	--control-radius: var(--radius-sm);
+	--control-padding: 0 var(--pad-field);
+	--control-gap: 8px;
+	--control-font-size: 12px;
+	--control-font-size-sm: 11px;
+	--control-font-weight: 500;
+	--control-icon-size: 16px;
+	--bar-padding: 4px;
+	--bar-height: 48px;
+	--bar-inset: 8px;
+}
+
+:root[data-chrome-scheme='dark'] :is(#start, .nuggets-page-preview)[data-tone='light'] {
+	--chrome-well: var(--wallpaper-light-well);
+	--chrome-surface: var(--wallpaper-light-surface);
+	--chrome-selected: var(--wallpaper-light-selected);
+	--chrome-hover: #0000000d;
+	--chrome-line: #00000014;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+@supports (corner-shape: squircle) {
+	*,
+	*::before,
+	*::after {
+		corner-shape: squircle;
+	}
+
+	:root {
+		--radius-xs: 8px;
+		--radius-sm: 13px;
+		--radius-md: 16px;
+		--radius-lg: 22px;
+	}
+}
+
+body.no-corners {
+	--radius-xs: 0px;
+	--radius-sm: 0px;
+	--radius-md: 0px;
+	--radius-lg: 0px;
+	--radius-pill: 0px;
+	--surface-radius: var(--radius-lg);
+	--control-radius: var(--radius-sm);
+}
+
+[hidden] {
+	display: none !important;
+}
+
+.preload *,
+.preload *::before,
+.preload *::after {
+	transition: none !important;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+	@include stop-motion;
+}
+
+@include reduced-motion {
+	*,
+	*::before,
+	*::after {
+		@include stop-motion;
+		scroll-behavior: auto !important;
+	}
+}
+
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(5px);
+	}
+}
+
+@keyframes pop-in {
+	from {
+		opacity: 0;
+		transform: translateY(-3px) scale(0.985);
+	}
+}
+
+@keyframes dialog-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px) scale(0.99);
+	}
+}
+
+@keyframes backdrop-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes tab-open {
+	from {
+		opacity: 0;
+	}
+}
+
+#start .center {
+	animation: fade-up 180ms ease-out;
+}
+
+.popup,
+.bb-panel:popover-open {
+	transform-origin: top center;
+	animation: var(--surface-animation);
+}
+
+body > dialog[open],
+body > .start-dialog[open] {
+	animation: var(--dialog-animation);
+
+	&::backdrop {
+		animation: var(--backdrop-animation);
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--chrome-surface);
+	height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+button,
+input,
+select {
+	color: inherit;
+	font: inherit;
+	background: none;
+	border: 0;
+	min-width: 0;
+	padding: 0;
+}
+
+select {
+	appearance: none;
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+	background-image: var(--select-arrow);
+	background-repeat: no-repeat;
+	background-position: right var(--pad-field) center;
+	background-size: 12px;
+	cursor: pointer;
+}
+
+button,
+[data-icon],
+.tab-icon,
+.tab-close {
+	@include inline-center;
+}
+
+button {
+	border-radius: var(--control-radius);
+	cursor: pointer;
+	flex: none;
+	gap: var(--control-gap);
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+	transition:
+		background 0.15s,
+		border-color 0.15s,
+		color 0.15s,
+		box-shadow 0.15s,
+		transform 0.18s;
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+}
+
+button:hover:not(:disabled),
+.tab-close:hover {
+	background: var(--chrome-hover);
+}
+
+button:focus-visible,
+select:focus-visible {
+	@include focus-ring;
+}
+
+input {
+	flex: 1;
+	outline: 0;
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+	transition:
+		background 0.15s,
+		border-color 0.15s,
+		color 0.15s,
+		box-shadow 0.15s;
+
+	&::placeholder {
+		color: var(--chrome-muted);
+	}
+
+	&[type='color'] {
+		appearance: none;
+		-webkit-appearance: none;
+		padding: 3px;
+		background: var(--chrome-well);
+		border: 1px solid var(--chrome-line);
+		border-radius: var(--control-radius);
+		cursor: pointer;
+
+		&::-webkit-color-swatch-wrapper {
+			padding: 0;
+		}
+
+		&::-webkit-color-swatch {
+			border: 0;
+			border-radius: var(--radius-sm);
+		}
+
+		&::-moz-color-swatch {
+			border: 0;
+			border-radius: var(--radius-sm);
+		}
+	}
+}
+
+svg {
+	@include square;
+	stroke-width: 1.85;
+	flex: none;
+}

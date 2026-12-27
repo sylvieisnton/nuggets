@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.cache/
+*.log
+
+# outdated
+src/test/*
+*test.ts
+
+ignore/
+
+ecosystem.config.cjs

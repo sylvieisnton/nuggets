@@ -1,0 +1,146 @@
+@use '../styles/mixins' as *;
+
+.nuggets-page-games-collection-list,
+.nuggets-page-games-save-list {
+	display: grid;
+	gap: 6px;
+	max-height: min(40vh, 280px);
+	overflow-y: auto;
+}
+
+.nuggets-page-games-collection-row,
+.nuggets-page-games-save-row {
+	display: flex;
+	gap: 8px;
+	padding: 6px 8px;
+	border: 1px solid var(--op-line);
+	border-radius: var(--control-radius);
+	background: var(--chrome-well);
+}
+
+.nuggets-page-games-collection-row {
+	align-items: center;
+}
+
+.nuggets-page-games-collection-copy,
+.nuggets-page-games-save-copy {
+	display: grid;
+	min-width: 0;
+	gap: 1px;
+}
+
+.nuggets-page-games-collection-copy {
+	flex: 1;
+}
+
+.nuggets-page-games-collection-name {
+	overflow: hidden;
+	font-size: var(--control-font-size);
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.nuggets-page-games-collection-count,
+.nuggets-page-games-collection-empty,
+.nuggets-page-games-collection-confirm {
+	margin: 0;
+	color: var(--op-muted);
+	font-size: var(--control-font-size-sm, 12px);
+}
+
+.nuggets-page-games-collection-row > .nuggets-page-button {
+	flex: none;
+	min-height: 0;
+	padding: 4px 8px;
+	font-size: var(--control-font-size-sm, 12px);
+}
+
+.nuggets-page-games-saves-warning {
+	margin: 0;
+	padding: 8px 10px;
+	color: var(--chrome-text);
+	border: 1px solid color-mix(in srgb, #e0a020 55%, var(--op-control-line));
+	border-radius: var(--control-radius);
+	background: color-mix(in srgb, #e0a020 14%, transparent);
+	font-size: var(--control-font-size-sm, 12px);
+}
+
+.nuggets-page-games-save-select-all {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: var(--control-font-size-sm, 12px);
+}
+
+.nuggets-page-games-save-row {
+	align-items: flex-start;
+	cursor: pointer;
+
+	input {
+		flex: none;
+		margin-top: 2px;
+	}
+}
+
+.nuggets-page-games-save-origin {
+	font-size: var(--control-font-size);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.nuggets-page-games-save-detail,
+.nuggets-page-games-save-databases {
+	color: var(--op-muted);
+	font-size: var(--control-font-size-sm, 12px);
+	overflow-wrap: anywhere;
+}
+
+.nuggets-page-games-save-origins {
+	margin: 0;
+	max-height: 180px;
+	overflow-y: auto;
+	color: var(--op-muted);
+	font-size: var(--control-font-size-sm, 12px);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.nuggets-page-games-save-actions {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+.nuggets-page-games-saves-status {
+	margin: 0;
+	color: var(--op-muted);
+	font-size: var(--control-font-size-sm, 12px);
+
+	&:empty {
+		display: none;
+	}
+}
+
+@include below(420px) {
+	.nuggets-page-games-favorite,
+	.nuggets-page-games-restore {
+		top: 4px;
+		width: 26px;
+		height: 26px;
+		min-width: 26px;
+	}
+
+	.nuggets-page-games-favorite {
+		right: 4px;
+	}
+
+	.nuggets-page-games-restore {
+		left: 4px;
+	}
+}
+
+.nuggets-page-games .is-gamepad-focus {
+	@include focus-ring(var(--op-accent), 2px);
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--op-accent) 22%, transparent);
+}

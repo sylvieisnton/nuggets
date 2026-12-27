@@ -1,0 +1,193 @@
+@use '../styles/mixins' as *;
+
+.bookmark-bar {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	min-height: var(--bar-height);
+	padding: var(--bar-padding);
+	background: var(--chrome-surface);
+	font-size: var(--control-font-size);
+
+	&[hidden],
+	& [hidden] {
+		display: none;
+	}
+
+	.bb-strip,
+	.bb-rail {
+		display: flex;
+		align-items: center;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.bb-strip {
+		margin-inline-start: var(--bar-inset);
+	}
+
+	.bb-rail {
+		gap: 2px;
+		overflow: clip;
+	}
+
+	button {
+		width: auto;
+		min-width: 0;
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		gap: var(--control-gap);
+		@include control-text;
+
+		&:active:not(:disabled) {
+			background: var(--chrome-selected);
+		}
+	}
+
+	button:focus-visible,
+	input:focus-visible,
+	select:focus-visible {
+		@include focus-ring;
+	}
+
+	button svg,
+	button img {
+		flex: none;
+		@include square;
+		object-fit: contain;
+	}
+
+	button img.dark-icon {
+		@include dark-icon-plate;
+	}
+
+	button svg {
+		color: var(--chrome-muted);
+	}
+
+	.bb-label {
+		min-width: 0;
+		@include truncate;
+	}
+
+	.bb-entry {
+		max-width: 172px;
+		justify-content: flex-start;
+	}
+
+	.bb-overflow {
+		width: var(--control-size);
+		padding: 0;
+		margin-inline-start: 3px;
+	}
+
+	.bb-all {
+		position: relative;
+		flex: 0 1 auto;
+		min-width: 0;
+		margin-inline: 8px;
+		white-space: nowrap;
+		color: var(--chrome-muted);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-inline-start: -4px;
+			height: 14px;
+			border-inline-start: 1px solid var(--chrome-line);
+		}
+	}
+
+	.bb-panel {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		width: max-content;
+		min-width: min(170px, #{'calc(100vw - var(--popup-inset))'});
+		max-width: min(var(--popup-width), #{'calc(100vw - var(--popup-inset))'});
+		max-height: min(68dvh, #{'calc(100dvh - var(--popup-inset))'});
+		overflow: auto;
+		padding: var(--pad-control);
+
+		> button {
+			display: flex;
+			justify-content: flex-start;
+			width: 100%;
+			min-width: 0;
+			max-width: min(310px, #{'calc(100vw - 24px)'});
+			min-height: var(--control-size);
+			padding: var(--control-padding);
+			gap: var(--control-gap);
+			font-size: var(--control-font-size);
+			font-weight: var(--control-font-weight);
+		}
+	}
+
+	.bb-hint {
+		margin: 0;
+		padding: var(--control-padding);
+		color: var(--chrome-muted);
+		font-size: var(--control-font-size);
+	}
+
+	.bb-edit {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--pad-panel);
+		width: min(296px, #{'calc(100vw - 24px)'});
+		padding: var(--pad-panel);
+
+		strong {
+			font-size: 14px;
+			font-weight: 600;
+		}
+
+		label {
+			display: grid;
+			gap: 6px;
+			color: var(--chrome-muted);
+		}
+
+		input,
+		select {
+			width: 100%;
+			min-width: 0;
+			min-height: var(--control-size);
+			padding: var(--control-padding);
+			border: 1px solid var(--edge);
+			border-radius: var(--control-radius);
+			font-size: var(--control-font-size);
+			background: var(--chrome-well);
+			color: var(--chrome-text);
+			transition:
+				background 0.15s,
+				border-color 0.15s,
+				color 0.15s,
+				box-shadow 0.15s;
+
+			&:focus {
+				border-color: var(--accent, #ff9362);
+			}
+		}
+	}
+
+	.bb-panel > button.bb-folder-choice {
+		padding-inline-start: calc(var(--pad-field) + var(--bb-folder-depth, 0) * 12px);
+	}
+
+	.bb-edit-actions {
+		display: flex;
+		align-self: flex-end;
+		gap: var(--control-gap);
+
+		button[type='submit'] {
+			background: var(--accent, #ff9362);
+			color: var(--chrome-on-accent);
+
+			&:hover {
+				background: color-mix(in srgb, var(--accent) 82%, white);
+			}
+		}
+	}
+}

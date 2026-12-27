@@ -1,0 +1,226 @@
+@use '../styles/mixins' as *;
+
+.nuggets-page-folder-filter {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+	min-width: 0;
+	margin-bottom: clamp(14px, 1.8cqi, 18px);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.nuggets-page-folder-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.nuggets-page-folder-chip {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 1 auto;
+	max-width: 100%;
+	min-height: 30px;
+	padding: 0 12px;
+	overflow: hidden;
+	color: var(--op-muted);
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	background: var(--op-glass-well);
+	border: 1px solid var(--op-control-line);
+	@include round-corners;
+	transition:
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out,
+		color 0.15s ease-out;
+
+	&:hover {
+		color: var(--chrome-text);
+		background: var(--op-raised);
+	}
+
+	&[aria-pressed='true'] {
+		color: var(--op-accent);
+		background: color-mix(in srgb, var(--op-accent) 16%, var(--op-raised));
+		border-color: color-mix(in srgb, var(--op-accent) 55%, var(--op-control-line));
+	}
+}
+
+.nuggets-page-folder-new {
+	gap: 6px;
+	color: var(--chrome-text);
+	border-style: dashed;
+
+	.nuggets-page-glyph svg {
+		width: 14px;
+		height: 14px;
+	}
+}
+
+.nuggets-page-folder-creator {
+	display: grid;
+	gap: var(--pad-panel);
+	padding: var(--pad-panel);
+	border: 1px solid var(--op-line);
+	border-radius: var(--radius-md);
+
+	> summary {
+		color: var(--op-muted);
+		font-size: var(--control-font-size);
+		cursor: pointer;
+	}
+
+	&[open] > summary {
+		color: var(--chrome-text);
+	}
+
+	> button {
+		justify-self: start;
+	}
+}
+
+.nuggets-page-drag-handle {
+	flex: none;
+	width: 24px;
+	min-height: 36px;
+	align-self: stretch;
+	margin-inline-start: 2px;
+	color: var(--op-muted);
+	border-radius: var(--radius-xs);
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+
+	&:hover {
+		color: var(--chrome-text);
+	}
+
+	&:active {
+		cursor: grabbing;
+	}
+
+	svg {
+		@include square;
+	}
+}
+
+.nuggets-page-entry {
+	&.dragging {
+		opacity: 0.45;
+	}
+
+	&.drop-before {
+		box-shadow: inset 0 2px 0 0 var(--op-accent);
+	}
+
+	&.drop-after {
+		box-shadow: inset 0 -2px 0 0 var(--op-accent);
+	}
+}
+
+.nuggets-page-bookmark-folder {
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-top: 4px;
+	padding: 2px 8px 2px 6px;
+	overflow: hidden;
+	color: var(--op-muted);
+	font-size: var(--control-font-size-sm);
+	line-height: 1.4;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	background: var(--op-glass-well);
+	border: 1px solid var(--op-line);
+	@include round-corners;
+
+	.nuggets-page-glyph {
+		display: inline-flex;
+		margin-inline-end: 4px;
+		vertical-align: -2px;
+
+		svg {
+			width: 12px;
+			height: 12px;
+		}
+	}
+}
+
+@include pages-below(390px) {
+	.nuggets-page-drag-handle {
+		width: 20px;
+		margin-inline-start: 0;
+	}
+
+	.nuggets-page-folder-chip {
+		min-height: 28px;
+		padding: 0 10px;
+	}
+}
+
+.nuggets-page-disclosure {
+	min-width: 0;
+	background: var(--op-glass);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--radius-lg);
+}
+
+.nuggets-page-disclosure-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px var(--page-card-padding);
+	border-radius: inherit;
+	font-size: var(--control-font-size);
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+	user-select: none;
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	&:hover {
+		background: var(--chrome-hover);
+	}
+
+	&:focus-visible {
+		@include focus-ring(var(--op-accent));
+	}
+}
+
+.nuggets-page-disclosure-chevron {
+	margin-inline-start: auto;
+	transition: transform 0.15s ease-out;
+
+	.nuggets-page-disclosure[open] & {
+		transform: rotate(180deg);
+	}
+}
+
+.nuggets-page-disclosure-body > .nuggets-page-card {
+	background: none;
+	border: 0;
+	border-top: 1px solid var(--op-control-line);
+	border-radius: 0;
+}
+
+.nuggets-page-folder-separator {
+	display: inline-grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	color: var(--chrome-text);
+	background: var(--op-glass-well);
+	@include round-corners;
+}

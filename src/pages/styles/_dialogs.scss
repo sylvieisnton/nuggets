@@ -1,0 +1,151 @@
+@use '../../styles/mixins' as *;
+
+.nuggets-page-dialog {
+	width: var(--dialog-width);
+	max-height: var(--dialog-max-height);
+	padding: var(--pad-dialog);
+	color: inherit;
+	background: var(--chrome-menu);
+	border: 1px solid var(--edge);
+	border-radius: var(--surface-radius);
+	box-shadow: var(--surface-shadow);
+
+	&[open] {
+		animation: var(--dialog-animation);
+	}
+
+	&::backdrop {
+		background: var(--surface-backdrop);
+		backdrop-filter: var(--surface-blur);
+	}
+
+	&[open]::backdrop {
+		animation: var(--backdrop-animation);
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+	}
+}
+
+.nuggets-page-form,
+.nuggets-page-prompt-body,
+.nuggets-page-edit-field {
+	display: grid;
+}
+
+.nuggets-page-form,
+.nuggets-page-prompt-body {
+	gap: var(--pad-panel);
+}
+
+.nuggets-page-prompt-body:empty {
+	display: none;
+}
+
+.nuggets-page-choice-list {
+	display: grid;
+	overflow: hidden;
+	border: 1px solid var(--op-line);
+	border-radius: var(--radius-md);
+}
+
+.nuggets-page-choice {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: var(--pad-panel);
+	cursor: pointer;
+	transition: background 100ms ease-out;
+
+	& + & {
+		border-top: 1px solid var(--op-line);
+	}
+
+	&:hover,
+	&:has(input:checked) {
+		background: var(--chrome-hover);
+	}
+
+	input {
+		appearance: none;
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 18px;
+		height: 18px;
+		margin: 1px 0 0;
+		color: var(--chrome-on-accent);
+		background: var(--chrome-well);
+		border: 1px solid var(--op-control-line);
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+		transition:
+			background 100ms ease-out,
+			border-color 100ms ease-out;
+
+		&::before {
+			content: '';
+			width: 12px;
+			height: 12px;
+			background: currentColor;
+			-webkit-mask: var(--check-icon) center / contain no-repeat;
+			mask: var(--check-icon) center / contain no-repeat;
+			transform: scale(0);
+			transition: transform 90ms ease-out;
+		}
+
+		&:checked {
+			background: var(--op-accent);
+			border-color: var(--op-accent);
+
+			&::before {
+				transform: scale(1);
+			}
+		}
+
+		&:focus-visible {
+			@include focus-ring(var(--op-accent), 2px);
+		}
+	}
+}
+
+.nuggets-page-choice-copy {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.nuggets-page-choice-title {
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+}
+
+.nuggets-page-edit-field {
+	gap: 6px;
+	font-size: var(--control-font-size);
+
+	input,
+	select {
+		width: 100%;
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		background: var(--chrome-well);
+		border: 1px solid var(--op-control-line);
+		border-radius: var(--control-radius);
+		font-size: var(--control-font-size);
+
+		&:focus-visible {
+			@include focus-ring(var(--op-accent));
+		}
+	}
+}
+
+.nuggets-page-prompt-actions {
+	display: flex;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--control-gap);
+}

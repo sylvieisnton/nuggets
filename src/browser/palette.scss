@@ -1,0 +1,152 @@
+@use '../styles/mixins' as *;
+
+body > dialog.palette {
+	width: min(620px, #{'calc(100vw - 28px)'});
+	max-height: min(620px, 82dvh);
+	padding: 0;
+	overflow: hidden;
+
+	&[open] {
+		display: flex;
+		flex-direction: column;
+	}
+}
+
+.palette-search {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0 14px;
+	background: var(--chrome-well);
+	border-bottom: 1px solid var(--chrome-line);
+}
+
+.palette-search-icon {
+	@include grid-icon-slot;
+	color: var(--chrome-muted);
+}
+
+body > dialog.palette #palette-input {
+	flex: 1;
+	min-width: 0;
+	min-height: 46px;
+	padding: 0;
+	color: var(--chrome-text);
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	font-size: 14px;
+	font-weight: 400;
+	outline: 0;
+
+	&:focus {
+		border-color: transparent;
+	}
+
+	&::-webkit-search-cancel-button,
+	&::-webkit-search-decoration {
+		-webkit-appearance: none;
+		appearance: none;
+		display: none;
+	}
+}
+
+.palette-results {
+	flex: 1;
+	min-height: 0;
+	max-height: min(480px, 62dvh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 6px;
+}
+
+.palette-group + .palette-group {
+	margin-top: 4px;
+	padding-top: 4px;
+	border-top: 1px solid var(--chrome-line);
+}
+
+.palette-group-title {
+	padding: 6px 10px 4px;
+	@include section-label;
+}
+
+.palette-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	padding: 6px 10px;
+	border-radius: var(--control-radius);
+	cursor: pointer;
+	transition: background 90ms ease-out;
+
+	&.highlighted {
+		background: var(--chrome-selected);
+	}
+}
+
+.palette-option-icon {
+	@include grid-icon-slot;
+	color: var(--chrome-muted);
+
+	.palette-option.highlighted & {
+		color: var(--accent);
+	}
+}
+
+.palette-option-copy {
+	display: grid;
+	gap: 2px;
+	flex: 1;
+	min-width: 0;
+}
+
+.palette-option-title,
+.palette-option-subtitle {
+	min-width: 0;
+	@include truncate;
+}
+
+.palette-option-title {
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+}
+
+.palette-option-subtitle {
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+}
+
+.palette-empty {
+	margin: 0;
+	padding: var(--pad-panel);
+	color: var(--chrome-muted);
+	text-align: center;
+}
+
+.palette-footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	padding: 6px 14px;
+	color: var(--chrome-muted);
+	background: var(--chrome-well);
+	border-top: 1px solid var(--chrome-line);
+	font-size: var(--control-font-size-sm);
+}
+
+@include below(540px) {
+	body > dialog.palette {
+		width: calc(100vw - 16px);
+		max-height: 88dvh;
+	}
+
+	.palette-results {
+		max-height: none;
+	}
+
+	.palette-footer {
+		display: none;
+	}
+}

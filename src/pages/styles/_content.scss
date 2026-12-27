@@ -1,0 +1,164 @@
+@use '../../styles/mixins' as *;
+
+.nuggets-page-content {
+	min-width: 0;
+	overflow: auto;
+	min-height: 0;
+	scrollbar-gutter: stable;
+}
+
+.nuggets-page-inner {
+	width: min(var(--page-max-width), 100%);
+	min-width: 0;
+	margin-inline: auto;
+	padding: var(--page-padding);
+
+	.nuggets-page-shell[data-page='games'] & {
+		width: min(var(--games-max-width), 100%);
+	}
+}
+
+.nuggets-page-intro {
+	@include flex-between;
+	flex-wrap: wrap;
+	gap: var(--page-gap);
+	margin-bottom: clamp(18px, 2.4cqi, 24px);
+}
+
+.nuggets-page-sidebar-toggle {
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--control-radius);
+	background: var(--chrome-menu);
+	font-size: var(--control-font-size);
+
+	&:hover:not(:disabled),
+	&:focus-visible {
+		color: var(--op-accent);
+		background: var(--op-raised);
+		border-color: var(--op-accent);
+	}
+}
+
+.nuggets-page-title {
+	margin: 0;
+	font-size: clamp(28px, 4.5cqi, 38px);
+	font-weight: 630;
+	line-height: 1.14;
+	letter-spacing: -0.045em;
+}
+
+#internal[data-shadow='on']
+	:is(
+		.nuggets-page-title,
+		.nuggets-page-status,
+		.nuggets-page-empty,
+		.nuggets-page-games-category
+	) {
+	text-shadow: 0 1px 6px #090a13;
+}
+
+.nuggets-page-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--page-gap);
+	min-width: 0;
+	margin-bottom: clamp(14px, 1.8cqi, 18px);
+
+	&:empty {
+		display: none;
+	}
+}
+
+.nuggets-page-search {
+	display: flex;
+	flex: 1 1 176px;
+	align-items: center;
+	gap: var(--control-gap);
+	min-width: 0;
+	min-height: 36px;
+	max-width: 360px;
+	padding: 0 12px;
+	color: var(--op-muted);
+	background: var(--op-glass-well);
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--control-radius);
+	transition:
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out;
+}
+
+.nuggets-page-search:focus-within,
+.nuggets-page-shell :is(button, select, .nuggets-page-toggle):focus-visible,
+.nuggets-page-shell input:focus-visible:not(.nuggets-page-search input),
+.customize-sidebar :is(button, select, .nuggets-page-toggle):focus-visible,
+.customize-sidebar input:focus-visible:not(.nuggets-page-search input) {
+	@include focus-ring(var(--op-accent));
+}
+
+.nuggets-page-search input {
+	min-height: 22px;
+	padding: 0;
+	color: var(--chrome-text);
+	font-size: var(--control-font-size);
+}
+
+:is(.nuggets-page-shell, .customize-sidebar) {
+	:is(.nuggets-page-button, .nuggets-page-primary) {
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		font-size: var(--control-font-size);
+		font-weight: var(--control-font-weight);
+		background: var(--op-raised);
+		border: 1px solid var(--op-control-line);
+		border-radius: var(--control-radius);
+		transition:
+			background-color 0.15s ease-out,
+			border-color 0.15s ease-out,
+			color 0.15s ease-out,
+			transform 0.18s ease-out;
+	}
+
+	.nuggets-page-primary {
+		color: var(--op-accent);
+		border-color: color-mix(in srgb, var(--op-accent) 48%, transparent);
+
+		&:hover {
+			background: color-mix(in srgb, var(--op-accent) 16%, var(--chrome-selected));
+		}
+
+		&.nuggets-page-danger {
+			color: #1c1214;
+			background: #ff8f86;
+			border-color: #ff8f86;
+
+			&:hover {
+				background: #ffa79f;
+			}
+		}
+	}
+}
+
+.nuggets-page-primary .nuggets-page-glyph {
+	color: var(--op-accent);
+}
+
+.nuggets-page-status {
+	margin: 0 0 clamp(8px, 1.4cqi, 13px);
+	color: var(--op-muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+
+	&:empty {
+		display: none;
+	}
+}
+
+.nuggets-page-results {
+	display: grid;
+	gap: var(--page-gap);
+	min-width: 0;
+}

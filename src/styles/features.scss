@@ -1,0 +1,316 @@
+@use './mixins' as *;
+
+.address-suggestions {
+	position: fixed;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+	padding: var(--pad-control);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	@include floating-surface;
+	transform-origin: top center;
+	animation: var(--surface-animation);
+}
+
+.address-suggestion {
+	display: flex;
+	align-items: center;
+	gap: var(--control-gap);
+	width: 100%;
+	min-width: 0;
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	border-radius: var(--control-radius);
+	cursor: pointer;
+	transition: background 90ms ease-out;
+
+	&:hover,
+	&.highlighted {
+		background: var(--chrome-selected);
+	}
+}
+
+.address-suggestion-icon {
+	@include icon-slot {
+		color: var(--chrome-muted);
+	}
+}
+
+.address-suggestion-copy {
+	@include copy-column;
+}
+
+.address-suggestion-title,
+.address-suggestion-url {
+	min-width: 0;
+	@include truncate;
+}
+
+.address-suggestion-title {
+	color: var(--chrome-text);
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+}
+
+.address-suggestion-url {
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+	font-weight: 400;
+}
+
+.shortcut-help {
+	display: flex;
+	flex-direction: column;
+	gap: var(--pad-panel);
+	max-height: calc(var(--dialog-max-height) - 96px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.shortcut-group {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+
+	h3 {
+		margin: 0;
+		padding: 2px 2px 4px;
+		@include section-label;
+	}
+}
+
+.shortcut-row {
+	@include flex-between;
+	gap: var(--pad-panel);
+	min-height: var(--control-size);
+	padding: 4px 2px;
+}
+
+.shortcut-label {
+	flex: 1;
+	min-width: 0;
+	color: var(--chrome-text);
+	font-size: var(--control-font-size);
+}
+
+.shortcut-keys {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 4px;
+
+	kbd {
+		min-width: 24px;
+		padding: 2px 7px;
+		color: var(--chrome-text);
+		background: var(--chrome-well);
+		border: 1px solid var(--edge);
+		border-radius: var(--radius-xs);
+		box-shadow: 0 1px 0 var(--chrome-line);
+		font: inherit;
+		font-size: var(--control-font-size-sm);
+		font-weight: 600;
+		line-height: 1.4;
+		text-align: center;
+		white-space: nowrap;
+	}
+}
+
+#content .engine-form {
+	gap: var(--pad-panel);
+}
+
+.engine-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+
+	> span {
+		padding-inline: 2px;
+		color: var(--chrome-muted);
+		font-size: var(--control-font-size-sm);
+		font-weight: 500;
+	}
+
+	input {
+		width: 100%;
+		flex: none;
+	}
+}
+
+.engine-error {
+	margin: 0;
+	color: #ff9b9b;
+	font-size: var(--control-font-size);
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.engine-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--pad-control);
+	margin-top: var(--pad-panel);
+	max-height: 30dvh;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.engine-row {
+	@include flex-between;
+	gap: var(--pad-field);
+	min-width: 0;
+	padding: var(--pad-field);
+	background: var(--chrome-well);
+	border: 1px solid var(--chrome-line);
+	border-radius: var(--control-radius);
+}
+
+.engine-copy {
+	@include copy-column;
+}
+
+.engine-name,
+.engine-template {
+	min-width: 0;
+	@include truncate;
+}
+
+.engine-name {
+	color: var(--chrome-text);
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+}
+
+.engine-template {
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+}
+
+.engine-remove {
+	flex: none;
+	color: var(--chrome-muted);
+
+	&:hover:not(:disabled) {
+		color: #ff9b9b;
+	}
+}
+
+.engine-empty {
+	margin: 0;
+	padding: var(--pad-control);
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size);
+}
+
+#start .shortcut.dragging {
+	opacity: 0.55;
+}
+
+#start .shortcut.dragging > button:first-child {
+	cursor: grabbing;
+}
+
+#start .shortcut.drag-over .tile {
+	border-color: var(--start-accent, var(--accent));
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.find-bar {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	z-index: 6;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	width: min(320px, calc(100% - 16px));
+	max-width: 100%;
+	padding: 6px;
+	@include floating-surface;
+	font-size: var(--control-font-size);
+
+	input {
+		flex: 1;
+		min-width: 0;
+		height: var(--control-size);
+		padding: 0 var(--pad-field);
+		color: var(--chrome-text);
+		background: var(--chrome-well);
+		border: 1px solid var(--chrome-line);
+		@include control-text;
+
+		&:focus {
+			border-color: var(--accent);
+			outline: 0;
+		}
+
+		&::-webkit-search-cancel-button,
+		&::-webkit-search-decoration {
+			-webkit-appearance: none;
+			appearance: none;
+			display: none;
+		}
+	}
+
+	button {
+		@include square(var(--control-size));
+		flex: none;
+		color: var(--chrome-muted);
+		border-radius: var(--control-radius);
+
+		&:hover:not(:disabled) {
+			color: var(--chrome-text);
+			background: var(--chrome-hover);
+		}
+
+		svg {
+			@include square;
+		}
+	}
+}
+
+.find-status {
+	flex: none;
+	max-width: 92px;
+	padding: 0 6px;
+	overflow: hidden;
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+	font-variant-numeric: tabular-nums;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	&:empty {
+		display: none;
+	}
+}
+
+@include below(540px) {
+	.address-suggestions {
+		padding: var(--pad-control);
+		border-radius: var(--radius-md);
+	}
+
+	.find-bar {
+		border-radius: var(--radius-md);
+	}
+
+	.shortcut-row {
+		gap: var(--pad-control);
+	}
+
+	.engine-row {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.engine-remove {
+		align-self: flex-end;
+	}
+}

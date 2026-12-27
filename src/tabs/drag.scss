@@ -1,0 +1,17 @@
+#tabs {
+	position: relative;
+	overflow-anchor: none;
+
+	> .tab {
+		position: relative;
+
+		&.tab-dragging {
+			z-index: 1;
+			translate: var(--tab-drag-translate, none);
+			background: var(--chrome-selected);
+			border-color: var(--chrome-muted);
+			color: var(--chrome-text);
+			cursor: grabbing;
+		}
+	}
+}

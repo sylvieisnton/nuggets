@@ -1,0 +1,34 @@
+const convertibleMimeTypes = new Set(['', 'text/plain', 'application/octet-stream']);
+const htmlContentType = 'text/html; charset=utf-8';
+
+function isHtmlLikeUrl(url: URL): boolean {
+	return (
+		/\.html?(?:$|[-._])/i.test(url.pathname) ||
+		(url.hostname.toLowerCase() === 'raw.githubusercontent.com' &&
+			url.pathname.startsWith('/gn-math/html/'))
+	);
+}
+
+export function shouldTreatAsHtml(url: URL, contentType: string | null): boolean {
+	const mime = (contentType ?? '').split(';')[0].trim().toLowerCase();
+	if (!convertibleMimeTypes.has(mime)) return false;
+	return isHtmlLikeUrl(url);
+}
+
+export function normalizeHtmlContentType(
+	headers: {
+		get(name: string): string | null;
+		set(name: string, value: string): void;
+	},
+	rawHeaders?: [string, string][] | null,
+): void {
+	headers.set('content-type', htmlContentType);
+	if (!rawHeaders) return;
+	let replaced = false;
+	for (const header of rawHeaders) {
+		if (header[0].toLowerCase() !== 'content-type') continue;
+		header[1] = htmlContentType;
+		replaced = true;
+	}
+	if (!replaced) rawHeaders.push(['content-type', htmlContentType]);
+}

@@ -1,0 +1,85 @@
+#tabs {
+	--split-tab-gap: 4px;
+}
+
+.strip #tabs > .tab.split-pane {
+	--split-tab-background: color-mix(in srgb, var(--chrome-selected) 55%, transparent);
+	--split-tab-outline: var(--chrome-line);
+	--split-tab-divider: color-mix(in srgb, var(--accent) 45%, var(--chrome-line));
+	background: var(--split-tab-background);
+	border-color: var(--split-tab-outline);
+}
+
+.strip #tabs > .tab.split-pane.split-current {
+	--split-tab-background: var(--chrome-selected);
+}
+
+.strip #tabs > .tab.split-pane.private {
+	--split-tab-outline: color-mix(in srgb, #8b5cf6 55%, var(--chrome-line));
+	--split-tab-background: color-mix(in srgb, #8b5cf6 10%, transparent);
+}
+
+.strip #tabs > .tab.split-pane.private.split-current {
+	--split-tab-background: color-mix(in srgb, #8b5cf6 22%, var(--chrome-selected));
+}
+
+.strip #tabs > .tab.split-pane.split-first {
+	border-top-left-radius: var(--control-radius);
+	border-bottom-left-radius: var(--control-radius);
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+	border-right-width: 0;
+}
+
+.strip #tabs > .tab.split-pane.split-second {
+	margin-left: calc(var(--split-tab-gap) * -1);
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	border-top-right-radius: var(--control-radius);
+	border-bottom-right-radius: var(--control-radius);
+	border-left-color: var(--split-tab-divider);
+}
+
+.vertical .strip #tabs > .tab.split-pane.split-first {
+	border-right-width: 1px;
+	border-right-color: var(--split-tab-outline);
+	border-bottom-width: 0;
+	border-top-left-radius: var(--control-radius);
+	border-top-right-radius: var(--control-radius);
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.vertical .strip #tabs > .tab.split-pane.split-second {
+	margin-left: 0;
+	margin-top: calc(var(--split-tab-gap) * -1);
+	border-left-color: var(--split-tab-outline);
+	border-top-color: var(--split-tab-divider);
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+	border-bottom-left-radius: var(--control-radius);
+	border-bottom-right-radius: var(--control-radius);
+}
+
+.tabs-collapsed .strip #tabs > .tab.split-pane,
+.tabs-collapsed .strip #tabs > .tab.split-pane.split-first,
+.tabs-collapsed .strip #tabs > .tab.split-pane.split-second {
+	margin-inline: auto;
+}
+
+.tabs-collapsed .strip #tabs > .tab.split-pane.split-second {
+	margin-top: calc(var(--split-tab-gap) * -1);
+}
+
+body.split-resizing {
+	cursor: col-resize;
+	user-select: none;
+
+	&[data-split-layout='stacked'] {
+		cursor: row-resize;
+	}
+
+	iframe {
+		pointer-events: none;
+	}
+}

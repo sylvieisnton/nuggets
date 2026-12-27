@@ -1,0 +1,171 @@
+@use '../../styles/mixins' as *;
+
+.nuggets-page-games-player {
+	display: grid;
+	min-width: 0;
+	gap: 0;
+}
+
+.nuggets-page-games-player-stage {
+	display: grid;
+	grid-template-rows: auto auto;
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--op-control-line);
+	border-radius: var(--radius-lg);
+	background: var(--chrome-menu);
+	container: games-player-stage / inline-size;
+}
+
+.nuggets-page-games-player-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	color: var(--chrome-text);
+	font-size: 14px;
+	font-weight: 620;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nuggets-page-games-player-frame {
+	position: relative;
+	height: clamp(360px, 68vh, 900px);
+	overflow: hidden;
+	border: 0;
+	border-radius: 0;
+	background: var(--chrome-well);
+
+	iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+}
+
+.nuggets-page-games-player-status {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	margin: 0;
+	padding: var(--pad-panel);
+	color: var(--op-muted);
+	background: var(--chrome-well);
+	font-size: 14px;
+	text-align: center;
+}
+
+.nuggets-page-games-player-controls {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	gap: var(--control-gap);
+	min-width: 0;
+	padding: var(--pad-control) var(--pad-field);
+	border-top: 1px solid var(--op-control-line);
+	border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+	background: var(--chrome-menu);
+}
+
+.nuggets-page-games-player-control {
+	@include inline-center;
+	flex: none;
+	@include square(var(--control-size));
+	padding: 0;
+	color: var(--chrome-text);
+	border: 1px solid transparent;
+	border-radius: var(--control-radius);
+
+	&:hover:not(:disabled),
+	&:focus-visible {
+		background: var(--op-raised);
+		border-color: var(--op-control-line);
+	}
+}
+
+.nuggets-page-games-player-volume {
+	flex: 0 0 88px;
+	width: 88px;
+	min-width: 64px;
+	max-width: 112px;
+	accent-color: var(--op-accent);
+}
+
+@container games-player-stage (max-width: 390px) {
+	.nuggets-page-games-player-controls {
+		gap: 4px;
+		padding: var(--pad-control) 6px;
+	}
+
+	.nuggets-page-games-player-volume {
+		flex: 1 1 64px;
+		width: 64px;
+		min-width: 40px;
+		max-width: 88px;
+	}
+}
+
+.nuggets-page-games-player {
+	&.is-windowed {
+		grid-template-rows: minmax(0, 1fr);
+		height: 100%;
+		min-height: 0;
+		background: var(--chrome-well);
+	}
+
+	&:fullscreen {
+		width: 100vw;
+		height: 100vh;
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		background: var(--chrome-well);
+	}
+
+	&:is(:fullscreen, .is-windowed) {
+		.nuggets-page-games-player-stage {
+			height: 100%;
+			grid-template-rows: minmax(0, 1fr) auto;
+			border: 0;
+			border-radius: 0;
+		}
+
+		.nuggets-page-games-player-frame {
+			height: auto;
+			min-height: 0;
+			border-radius: 0;
+		}
+
+		.nuggets-page-games-player-controls {
+			border-radius: 0;
+		}
+	}
+}
+
+.nuggets-page-shell.is-windowed {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr);
+
+	.nuggets-page-sidebar,
+	.nuggets-page-intro {
+		display: none;
+	}
+
+	.nuggets-page-content {
+		overflow: hidden;
+		scrollbar-gutter: auto;
+
+		.nuggets-page-inner {
+			width: 100%;
+			height: 100%;
+			padding: 0;
+		}
+	}
+
+	.nuggets-page-results {
+		height: 100%;
+		gap: 0;
+	}
+}

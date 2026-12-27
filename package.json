@@ -1,0 +1,40 @@
+{
+	"name": "nuggets",
+	"private": true,
+	"type": "module",
+	"author": "Sylvia Calabrese",
+	"packageManager": "bun@1.5.0",
+	"engines": {
+		"bun": ">=1.5.0"
+	},
+	"scripts": {
+		"dev": "bun server/start.ts",
+		"build": "vite build",
+		"preview": "bun server/start.ts --preview",
+		"start": "bun run preview",
+		"typecheck": "tsc --noEmit && tsc -p src/proxy/worker",
+		"test": "bun test",
+		"format:check": "prettier --check package.json tsconfig.json vite.config.ts server src index.html"
+	},
+	"dependencies": {
+		"@fontsource-variable/inter": "^5.3.2",
+		"@mercuryworkshop/libcurl-transport": "2.0.6",
+		"@mercuryworkshop/proxy-transports": "1.0.2",
+		"@mercuryworkshop/scramjet": "file:../.reference/scramjet/packages/core",
+		"@mercuryworkshop/scramjet-controller": "file:../.reference/scramjet/packages/controller",
+		"@solidjs/web": "^2.0.6",
+		"lucide": "^1.94.0",
+		"solid-js": "^2.0.6"
+	},
+	"devDependencies": {
+		"@babel/core": "^8.1.9",
+		"@happy-dom/global-registrator": "^21.0.4",
+		"@solidjs/vite-plugin": "^3.0.1",
+		"@types/bun": "^1.5.0",
+		"prettier": "^3.10.3",
+		"sass-embedded": "^2.3.0",
+		"typescript": "~5.9.3",
+		"vite": "^8.4.4",
+		"vite-plugin-static-copy": "^4.1.1"
+	}
+}

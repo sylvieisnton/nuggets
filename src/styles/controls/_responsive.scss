@@ -1,0 +1,111 @@
+@use '../mixins' as *;
+
+@include below(760px) {
+	#fullscreen,
+	body > header > nav i,
+	#home {
+		display: none;
+	}
+
+	body > header > nav {
+		gap: 0;
+		padding: var(--bar-padding);
+	}
+
+	#back {
+		margin-inline-start: 3px;
+	}
+
+	#browser-menu {
+		margin-inline-end: 3px;
+	}
+
+	#navigation {
+		margin: 0 4px;
+		gap: 4px;
+		padding: 3px;
+	}
+}
+
+@include below(540px) {
+	#history,
+	#bookmarks,
+	#navigation span {
+		display: none;
+	}
+
+	.strip .tab {
+		min-width: 102px;
+		padding: var(--pad-control);
+		gap: 6px;
+
+		&.pinned {
+			min-width: var(--control-size);
+			padding: 0;
+			gap: 0;
+		}
+	}
+
+	.tab:not(.active, :hover, :focus-visible) .tab-close {
+		display: none;
+	}
+
+	@include pointer-fine {
+		.vertical .tab {
+			min-width: 84px;
+			padding: var(--pad-control) 5px;
+			gap: 6px;
+		}
+
+		.tabs-collapsed .tab {
+			min-width: var(--control-size);
+			gap: 0;
+		}
+	}
+}
+
+@include toolbar-below(460px) {
+	#home,
+	#fullscreen,
+	body > header > nav i {
+		display: none;
+	}
+}
+
+@include toolbar-below(380px) {
+	#bookmarks,
+	#history,
+	#tab-menu,
+	#navigation > span {
+		display: none;
+	}
+}
+
+@include toolbar-below(320px) {
+	#forward,
+	#settings,
+	#site-settings {
+		display: none;
+	}
+}
+
+@include toolbar-below(280px) {
+	#reload,
+	#star,
+	#reader-mode {
+		display: none;
+	}
+}
+
+.compact-tabs:not(.vertical) {
+	.tab {
+		flex-basis: 140px;
+		width: 140px;
+		font-size: var(--control-font-size-sm);
+
+		&.pinned {
+			flex-basis: var(--control-size);
+			width: var(--control-size);
+		}
+	}
+}

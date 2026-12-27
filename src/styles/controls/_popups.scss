@@ -1,0 +1,78 @@
+@use '../mixins' as *;
+
+.popup,
+body > dialog,
+body > .start-dialog,
+#toast,
+.bookmark-bar .bb-panel,
+.tab-search {
+	@include floating-surface;
+	z-index: 10;
+}
+
+.popup {
+	display: flex;
+	flex-direction: column;
+	min-width: 170px;
+	max-width: min(var(--popup-width), #{'calc(100vw - var(--popup-inset))'});
+	max-height: 70dvh;
+	overflow-y: auto;
+	padding: var(--pad-control);
+	position: fixed;
+}
+
+.popup-separator {
+	flex: none;
+	height: 1px;
+	margin: 6px 4px;
+	background: var(--chrome-line);
+}
+
+.popup-icon {
+	@include icon-slot {
+		color: var(--chrome-muted);
+	}
+}
+
+.popup button {
+	width: 100%;
+	min-width: 0;
+	justify-content: flex-start;
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	gap: var(--control-gap);
+	@include control-text;
+	text-align: left;
+	overflow-wrap: anywhere;
+
+	&.current {
+		background: var(--chrome-selected);
+
+		&:hover {
+			background: var(--chrome-selected);
+		}
+	}
+}
+
+.popup button:active:not(:disabled),
+.bookmark-bar .bb-panel > button:active:not(:disabled),
+.tab-search-row:active {
+	background: var(--chrome-selected);
+}
+
+.popup :is(button, input):focus-visible,
+body > dialog :is(button, input, select):focus-visible,
+.tab-search :is(button, input):focus-visible {
+	@include focus-ring;
+}
+
+.popup svg,
+.popup img {
+	@include square;
+	flex: none;
+	color: var(--chrome-muted);
+}
+
+.popup img {
+	object-fit: contain;
+}

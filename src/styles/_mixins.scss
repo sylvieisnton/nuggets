@@ -1,0 +1,217 @@
+@mixin below($width) {
+	@media (max-width: $width) {
+		@content;
+	}
+}
+
+@mixin pointer-fine {
+	@media (hover: hover) and (pointer: fine) {
+		@content;
+	}
+}
+
+@mixin reduced-motion {
+	@media (prefers-reduced-motion: reduce) {
+		@content;
+	}
+}
+
+@mixin forced-colors {
+	@media (forced-colors: active) {
+		@content;
+	}
+}
+
+@mixin pages-below($width) {
+	@container nuggets-pages (max-width: #{$width}) {
+		@content;
+	}
+}
+
+@mixin toolbar-below($width) {
+	@container toolbar (max-width: #{$width}) {
+		@content;
+	}
+}
+
+@mixin truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@mixin inline-center {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+@mixin flex-between {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+@mixin section-label {
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+@mixin floating-surface {
+	color: var(--chrome-text);
+	background: var(--chrome-menu);
+	border: 1px solid var(--edge);
+	border-radius: var(--surface-radius);
+	box-shadow: var(--surface-shadow);
+}
+
+@mixin control-text {
+	border-radius: var(--control-radius);
+	font-size: var(--control-font-size);
+	font-weight: var(--control-font-weight);
+}
+
+@mixin state-pill {
+	flex: none;
+	padding: 2px 7px;
+	color: var(--chrome-muted);
+	background: var(--chrome-line);
+	border-radius: var(--radius-pill);
+	corner-shape: round;
+	font-size: var(--control-font-size-sm);
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+@mixin popup-header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	padding: 4px 6px;
+	color: var(--chrome-text);
+	font-size: 13px;
+	font-weight: 600;
+	text-align: center;
+}
+
+@mixin square($size: var(--control-icon-size)) {
+	width: $size;
+	height: $size;
+}
+
+@mixin round-corners($radius: var(--radius-pill)) {
+	border-radius: $radius;
+	corner-shape: round;
+}
+
+@mixin focus-ring($color: var(--accent), $offset: -2px) {
+	outline: 2px solid $color;
+	outline-offset: $offset;
+}
+
+@mixin icon-slot {
+	@include inline-center;
+	@include square;
+	flex: none;
+
+	svg {
+		@include square;
+		@content;
+	}
+}
+
+@mixin grid-icon-slot {
+	display: grid;
+	place-items: center;
+	flex: none;
+	@include square;
+
+	svg {
+		@include square;
+	}
+}
+
+@mixin copy-column {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	flex: 1;
+	min-width: 0;
+	text-align: left;
+}
+
+@mixin group-label {
+	color: var(--op-muted);
+	font-size: var(--control-font-size-sm);
+	font-weight: 650;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+@mixin dark-icon-plate {
+	padding: 1px;
+	background: #eef0f6;
+	border-radius: var(--radius-xs);
+}
+
+@mixin form-control($border) {
+	color: var(--chrome-text);
+	background: var(--chrome-well);
+	border: 1px solid $border;
+	border-radius: var(--control-radius);
+	font-size: var(--control-font-size);
+}
+
+@mixin data-text-input {
+	min-width: 0;
+	max-width: none;
+	min-height: var(--control-size);
+	padding: var(--control-padding);
+	@include form-control(var(--op-control-line, var(--edge)));
+
+	&:focus-visible {
+		@include focus-ring(var(--op-accent, var(--accent, #ff9362)));
+	}
+}
+
+@mixin tab-indicator($state) {
+	display: none;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+
+	.tab.#{$state} & {
+		display: inline-flex;
+	}
+
+	svg {
+		width: 12px;
+		height: 12px;
+		@content;
+	}
+}
+
+@mixin tab-badge {
+	position: absolute;
+	top: 0;
+	left: min(#{'calc(50% + 3px)'}, #{'calc(100% - 14px)'});
+	@include square(14px);
+	@include round-corners;
+	background: var(--chrome-surface);
+}
+
+@mixin page-tokens {
+	--op-surface: var(--chrome-surface);
+	--op-glass: color-mix(in srgb, var(--chrome-menu) 82%, transparent);
+	--op-glass-well: color-mix(in srgb, var(--chrome-well) 86%, transparent);
+	--op-raised: var(--chrome-selected);
+	--op-line: var(--chrome-line);
+	--op-control-line: var(--edge);
+	--op-muted: var(--chrome-muted);
+	--op-accent: var(--accent, #ff9362);
+}

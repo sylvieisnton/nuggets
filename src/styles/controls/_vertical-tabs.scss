@@ -1,0 +1,256 @@
+@use '../mixins' as *;
+
+@include pointer-fine {
+	.vertical {
+		--sidebar-width: var(--tab-rail-width, 214px);
+		--tab-panel-pad: 6px;
+
+		#tab-menu {
+			align-self: flex-start;
+			margin-inline-start: 0;
+		}
+
+		#tab-resize {
+			display: block;
+			position: fixed;
+			top: var(--tab-rail-top, var(--bar-height));
+			bottom: 0;
+			left: var(--sidebar-width);
+			width: 10px;
+			margin-left: -5px;
+			z-index: 4;
+			cursor: col-resize;
+			touch-action: none;
+			outline: none;
+
+			&::after {
+				--tab-resize-mask:
+					url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2018%2018'%3E%3Cpath%20d%3D'M0.00%2014.00L0.17%2012.54L0.47%2011.11L0.92%209.73L1.49%208.40L2.18%207.15L3.00%205.98L3.91%204.90L4.92%203.92L6.02%203.06L7.19%202.31L8.42%201.68L9.69%201.18L11.00%200.81L12.33%200.58L13.67%200.47L15.00%200.50L15.00%201.00L13.73%201.06L12.46%201.25L11.23%201.56L10.03%201.99L8.87%202.54L7.78%203.19L6.75%203.95L5.81%204.81L4.95%205.75L4.19%206.78L3.54%207.87L2.99%209.03L2.56%2010.23L2.25%2011.46L2.06%2012.73L2.00%2014.00Z'%20fill%3D'white'%2F%3E%3C%2Fsvg%3E"),
+					url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2018%2018'%3E%3Cpath%20d%3D'M0.00%204.00L0.17%205.46L0.47%206.89L0.92%208.27L1.49%209.60L2.18%2010.85L3.00%2012.02L3.91%2013.10L4.92%2014.08L6.02%2014.94L7.19%2015.69L8.42%2016.32L9.69%2016.82L11.00%2017.19L12.33%2017.42L13.67%2017.53L15.00%2017.50L15.00%2017.00L13.73%2016.94L12.46%2016.75L11.23%2016.44L10.03%2016.01L8.87%2015.46L7.78%2014.81L6.75%2014.05L5.81%2013.19L4.95%2012.25L4.19%2011.22L3.54%2010.13L2.99%208.97L2.56%207.77L2.25%206.54L2.06%205.27L2.00%204.00Z'%20fill%3D'white'%2F%3E%3C%2Fsvg%3E"),
+					linear-gradient(
+						to bottom,
+						transparent 14px,
+						black 14px,
+						black calc(100% - 14px),
+						transparent calc(100% - 14px)
+					);
+				content: '';
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				left: 50%;
+				width: 18px;
+				margin-left: -1px;
+				background: var(--accent);
+				opacity: 0;
+				pointer-events: none;
+				-webkit-mask-image: var(--tab-resize-mask);
+				mask-image: var(--tab-resize-mask);
+				-webkit-mask-size:
+					18px 18px,
+					18px 18px,
+					2px 100%;
+				mask-size:
+					18px 18px,
+					18px 18px,
+					2px 100%;
+				-webkit-mask-position:
+					left top,
+					left bottom,
+					0 top;
+				mask-position:
+					left top,
+					left bottom,
+					0 top;
+				-webkit-mask-repeat: no-repeat;
+				mask-repeat: no-repeat;
+				transition: opacity 120ms ease-out;
+			}
+		}
+	}
+
+	body.no-corners.vertical #tab-resize::after {
+		--tab-resize-mask: linear-gradient(black, black);
+		top: 1px;
+		bottom: 1px;
+		width: 2px;
+		margin-left: -1px;
+		-webkit-mask-size: 100% 100%;
+		mask-size: 100% 100%;
+		-webkit-mask-position: 0 0;
+		mask-position: 0 0;
+	}
+
+	.vertical #tab-resize:hover::after,
+	.vertical #tab-resize:focus-visible::after,
+	.vertical.tab-rail-resizing #tab-resize::after {
+		opacity: 1;
+	}
+
+	.vertical.tab-rail-resizing #tab-panel,
+	.vertical.tab-rail-resizing > header > nav,
+	.vertical.tab-rail-resizing #bookmark-bar,
+	.vertical.tab-rail-resizing > main {
+		transition: none;
+	}
+
+	.tab-rail-resizing,
+	.tab-rail-resizing * {
+		cursor: col-resize !important;
+	}
+
+	.tab-rail-resizing::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: 9;
+		cursor: col-resize;
+	}
+
+	.vertical {
+		.strip {
+			position: static;
+			width: auto;
+			height: 0;
+			min-height: 0;
+			padding: 0;
+			border: 0;
+			background: none;
+			box-shadow: none;
+			transition: none;
+		}
+
+		> header > nav #back {
+			margin-inline-start: calc(var(--pad-control) - var(--bar-padding));
+		}
+
+		#tab-panel {
+			position: fixed;
+			left: 0;
+			top: var(--tab-rail-top, var(--bar-height));
+			bottom: 0;
+			width: var(--sidebar-width);
+			padding: 0 var(--tab-panel-pad) var(--tab-panel-pad);
+			flex-direction: column;
+			background: var(--chrome-surface);
+			transition: width 140ms ease-out;
+		}
+
+		#bookmark-bar,
+		> main {
+			transition: margin-left 140ms ease-out;
+		}
+
+		#bookmark-bar {
+			margin-left: var(--sidebar-width);
+		}
+
+		#tab-rail {
+			order: 2;
+			display: flex;
+			width: 100%;
+			margin-top: auto;
+			justify-content: flex-start;
+			padding: var(--pad-control) 5px;
+			gap: var(--pad-control);
+			overflow: hidden;
+			font-size: 12px;
+			white-space: nowrap;
+		}
+
+		#tabs {
+			flex: 0 1 auto;
+			min-height: 0;
+			flex-direction: column;
+			width: 100%;
+		}
+
+		.tab {
+			width: 100%;
+			flex: none;
+			overflow: hidden;
+			padding-inline: 5px;
+		}
+
+		#new-tab {
+			position: relative;
+			order: 1;
+			margin-top: 8px;
+			width: 100%;
+			justify-content: flex-start;
+			padding: var(--control-padding);
+			gap: var(--control-gap);
+			font-size: var(--control-font-size);
+			white-space: nowrap;
+
+			&::before {
+				content: '';
+				position: absolute;
+				inset: -6px 0 auto;
+				height: 1px;
+				background: var(--chrome-line);
+			}
+
+			svg {
+				@include square;
+			}
+
+			&::after {
+				content: 'New tab';
+			}
+		}
+
+		> main {
+			margin-left: var(--sidebar-width);
+		}
+	}
+
+	.tabs-collapsed {
+		--sidebar-width: 44px;
+
+		#tab-panel {
+			border-right: 0;
+		}
+
+		.strip .spacer {
+			display: none;
+		}
+
+		#tab-menu {
+			align-self: center;
+			margin-inline: 0;
+			width: 28px;
+		}
+
+		#tab-rail {
+			justify-content: center;
+		}
+
+		#new-tab::after {
+			display: none;
+		}
+
+		.tab {
+			@include square(var(--control-size));
+			min-width: var(--control-size);
+			margin-inline: auto;
+			flex: none;
+			justify-content: center;
+			gap: 0;
+			padding-block: 6px;
+
+			&:not(.tab-dragging) {
+				border-color: transparent;
+			}
+
+			.tab-title,
+			.tab-close {
+				display: none;
+			}
+		}
+
+		#new-tab {
+			justify-content: center;
+		}
+	}
+}

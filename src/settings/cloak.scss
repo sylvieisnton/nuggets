@@ -1,0 +1,58 @@
+@use '../styles/mixins' as *;
+
+.nuggets-page-cloak {
+	gap: 0;
+
+	.nuggets-page-field {
+		flex-wrap: wrap;
+		gap: var(--pad-field);
+		padding-block: var(--pad-field);
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.nuggets-page-cloak-controls {
+		display: flex;
+		flex: 1 1 100%;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--pad-field);
+		min-width: 0;
+	}
+
+	input[type='text'],
+	input[type='url'] {
+		flex: 1 1 220px;
+		@include data-text-input;
+	}
+
+	input[aria-invalid='true'] {
+		border-color: #ff8f86;
+	}
+
+	.nuggets-page-cloak-controls .nuggets-page-button[aria-pressed='true'] {
+		color: var(--op-accent);
+		border-color: var(--op-accent);
+	}
+
+	.nuggets-page-cloak-status {
+		margin: var(--pad-field) 0 0;
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	@include reduced-motion {
+		* {
+			transition: none !important;
+		}
+	}
+}
+
+body.reduce-motion .nuggets-page-cloak * {
+	transition: none !important;
+}

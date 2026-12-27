@@ -1,0 +1,69 @@
+@use '../styles/mixins' as *;
+
+.undo-toasts {
+	position: fixed;
+	left: 50%;
+	bottom: 25px;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	width: min(560px, calc(100vw - 28px));
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.undo-toast {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	max-width: 100%;
+	padding: 10px 12px;
+	@include floating-surface;
+	font-size: 13px;
+	pointer-events: auto;
+	animation: undo-toast-in 140ms ease-out;
+}
+
+@keyframes undo-toast-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+.undo-toast-message {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.undo-toast-action {
+	flex: none;
+	min-height: var(--control-size);
+	padding: 0 12px;
+	color: var(--accent);
+	font-size: var(--control-font-size);
+	font-weight: 600;
+	background: color-mix(in srgb, var(--accent) 12%, transparent);
+	border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+	border-radius: var(--control-radius);
+	transition:
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out;
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--accent) 22%, transparent);
+	}
+
+	&:focus-visible {
+		@include focus-ring;
+	}
+}
+
+@include below(480px) {
+	.undo-toast {
+		align-items: flex-start;
+		flex-wrap: wrap;
+	}
+}

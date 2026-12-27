@@ -1,0 +1,261 @@
+@use '../styles/mixins' as *;
+@use '../shared/site-popup' as *;
+
+.popup.adblock-popup {
+	@include site-popup-panel(12px);
+}
+
+.adblock-header {
+	@include popup-header;
+}
+
+.adblock-host {
+	@include popup-host;
+}
+
+.adblock-popup .adblock-power {
+	@include popup-toggle;
+}
+
+.adblock-power {
+	@include popup-toggle-icon;
+}
+
+.adblock-power-label {
+	@include popup-row-label;
+	text-align: left;
+}
+
+.adblock-power-state {
+	@include popup-toggle-state('.adblock-power');
+}
+
+.adblock-stats {
+	margin: 0;
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size);
+	text-align: center;
+}
+
+.adblock-mode {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 4px 4px 0;
+}
+
+.adblock-popup .adblock-mode-slider {
+	--adblock-mode-progress: 66.6667%;
+	appearance: none;
+	-webkit-appearance: none;
+	display: block;
+	flex: none;
+	width: 100%;
+	height: 22px;
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.adblock-mode-slider {
+	&::-webkit-slider-runnable-track {
+		height: 6px;
+		border-radius: var(--radius-pill);
+		corner-shape: round;
+		background-image:
+			linear-gradient(
+				to right,
+				transparent 0 32.833%,
+				var(--chrome-menu) 32.833% 33.833%,
+				transparent 33.833% 100%
+			),
+			linear-gradient(
+				to right,
+				transparent 0 66.167%,
+				var(--chrome-menu) 66.167% 67.167%,
+				transparent 67.167% 100%
+			),
+			linear-gradient(
+				to right,
+				var(--accent) 0 var(--adblock-mode-progress),
+				var(--chrome-line) var(--adblock-mode-progress) 100%
+			);
+	}
+
+	&::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 22px;
+		height: 22px;
+		margin-top: -8px;
+		background: var(--accent);
+		border: 2px solid var(--chrome-menu);
+		border-radius: 6px;
+		box-shadow: 0 1px 4px #0006;
+		cursor: pointer;
+	}
+
+	&::-moz-range-track {
+		height: 6px;
+		border-radius: var(--radius-pill);
+		corner-shape: round;
+		background-image:
+			linear-gradient(
+				to right,
+				transparent 0 32.833%,
+				var(--chrome-menu) 32.833% 33.833%,
+				transparent 33.833% 100%
+			),
+			linear-gradient(
+				to right,
+				transparent 0 66.167%,
+				var(--chrome-menu) 66.167% 67.167%,
+				transparent 67.167% 100%
+			),
+			linear-gradient(
+				to right,
+				var(--accent) 0 var(--adblock-mode-progress),
+				var(--chrome-line) var(--adblock-mode-progress) 100%
+			);
+	}
+
+	&::-moz-range-thumb {
+		width: 22px;
+		height: 22px;
+		background: var(--accent);
+		border: 2px solid var(--chrome-menu);
+		border-radius: 6px;
+		box-shadow: 0 1px 4px #0006;
+		cursor: pointer;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+		border-radius: var(--radius-sm);
+	}
+}
+
+.adblock-mode-info {
+	@include flex-between;
+	gap: 8px;
+	color: var(--chrome-muted);
+	font-size: var(--control-font-size-sm);
+}
+
+.adblock-mode-caption {
+	text-transform: lowercase;
+}
+
+.adblock-mode-label {
+	color: var(--chrome-text);
+	font-weight: 600;
+}
+
+.adblock-popup .popup-separator {
+	margin: 2px 0;
+}
+
+.adblock-section-title {
+	padding: 0 4px;
+	@include section-label;
+}
+
+.adblock-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.adblock-popup .adblock-action {
+	@include popup-action-row;
+}
+
+.adblock-action {
+	@include popup-muted-icon;
+}
+
+.adblock-action-label {
+	flex: 1;
+	min-width: 0;
+	text-align: left;
+}
+
+.adblock-footer {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: -2px;
+}
+
+.adblock-popup .adblock-settings {
+	@include inline-center;
+	width: var(--control-size);
+	min-width: var(--control-size);
+	height: var(--control-size);
+	min-height: var(--control-size);
+	padding: 0;
+	color: var(--chrome-muted);
+}
+
+.adblock-dialog {
+	width: var(--dialog-width);
+	max-height: var(--dialog-max-height);
+	padding: var(--pad-dialog);
+
+	form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--pad-panel);
+		padding: 0;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+	}
+
+	p {
+		margin: 0;
+		color: var(--chrome-muted);
+		font-size: var(--control-font-size);
+		line-height: 1.4;
+		overflow-wrap: anywhere;
+	}
+
+	:is(input, textarea) {
+		width: 100%;
+		flex: none;
+		min-height: var(--control-size);
+		padding: var(--control-padding);
+		color: var(--chrome-text);
+		background-color: var(--chrome-well);
+		border: 1px solid var(--edge);
+		@include control-text;
+		outline: 0;
+	}
+
+	textarea {
+		min-height: 96px;
+		padding: var(--pad-field);
+		resize: vertical;
+		font-family: var(--font);
+		line-height: 1.4;
+	}
+
+	:is(button, input, textarea):focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+
+	:is(input, textarea):focus {
+		border-color: var(--accent);
+	}
+
+	.dialog-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: var(--control-gap);
+	}
+}

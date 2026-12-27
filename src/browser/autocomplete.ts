@@ -1,0 +1,133 @@
+import { readEntries } from '../shared/storage';
+import { isHttpUrl } from '../shared/utils';
+
+type SuggestionSource = 'history' | 'bookmark';
+
+type SuggestionEntry = { url: string; title: string };
+
+export type AddressSuggestion = {
+	url: string;
+	title: string;
+	source: SuggestionSource;
+};
+
+export type SuggestionSources = {
+	history?: readonly SuggestionEntry[];
+	bookmarks?: readonly SuggestionEntry[];
+	shortcuts?: readonly SuggestionEntry[];
+};
+
+export const defaultSuggestionLimit = 6;
+const emptyQueryHistoryLimit = 5;
+
+function readSuggestionSources(): SuggestionSources {
+	return {
+		history: readEntries('history'),
+		bookmarks: readEntries('bookmarks'),
+		shortcuts: readEntries('shortcuts'),
+	};
+}
+
+function isInternal(url: string): boolean {
+	return /^(?:nuggets|chrome):/i.test(url);
+}
+
+function isAllowedUrl(url: string): boolean {
+	if (isInternal(url)) return /^(?:nuggets|chrome):\/\//i.test(url);
+	return isHttpUrl(url);
+}
+
+type Candidate = {
+	url: string;
+	title: string;
+	source: SuggestionSource;
+	order: number;
+};
+
+function collect(
+	entries: readonly SuggestionEntry[] | undefined,
+	source: SuggestionSource,
+	startOrder: number,
+	allowInternal: boolean,
+): Candidate[] {
+	if (!Array.isArray(entries)) return [];
+	const result: Candidate[] = [];
+	let order = startOrder;
+	for (const entry of entries) {
+		if (!entry || typeof entry !== 'object') continue;
+		if (typeof entry.url !== 'string') continue;
+		const url = entry.url.trim();
+		if (!url || !isAllowedUrl(url)) continue;
+		if (isInternal(url) && !allowInternal) continue;
+		const title = typeof entry.title === 'string' && entry.title.trim() ? entry.title : url;
+		result.push({ url, title, source, order });
+		order += 1;
+	}
+	return result;
+}
+
+function scoreCandidate(candidate: Candidate, query: string): number {
+	const title = candidate.title.toLowerCase();
+	const url = candidate.url.toLowerCase();
+	const stripped = url.replace(/^https?:\/\/(?:www\.)?/, '');
+	let score = 0;
+	if (title === query) score = Math.max(score, 100);
+	if (title.startsWith(query)) score = Math.max(score, 80);
+	if (url.startsWith(query) || stripped.startsWith(query)) score = Math.max(score, 60);
+	if (title.includes(query)) score = Math.max(score, 40);
+	if (url.includes(query)) score = Math.max(score, 20);
+	return score;
+}
+
+export function suggestAddress(
+	query: string,
+	sources: SuggestionSources = readSuggestionSources(),
+	limit = defaultSuggestionLimit,
+): AddressSuggestion[] {
+	const max = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : defaultSuggestionLimit;
+	if (max === 0) return [];
+	const trimmed = query.trim();
+	const lower = trimmed.toLowerCase();
+	const allowInternal = /^(?:nuggets|chrome):\/\//i.test(trimmed);
+
+	const history = collect(sources.history, 'history', 0, allowInternal);
+	const bookmarks = collect(sources.bookmarks, 'bookmark', 0, allowInternal);
+	const shortcuts = collect(sources.shortcuts, 'bookmark', bookmarks.length, allowInternal).map(
+		(entry, index) => ({ ...entry, order: bookmarks.length + 1000 + index }),
+	);
+
+	const results: AddressSuggestion[] = [];
+	const seen = new Set<string>();
+	const push = (candidate: Candidate) => {
+		if (results.length >= max || seen.has(candidate.url)) return;
+		seen.add(candidate.url);
+		results.push({ url: candidate.url, title: candidate.title, source: candidate.source });
+	};
+
+	if (!lower) {
+		const historyLimit = Math.min(emptyQueryHistoryLimit, max);
+		let historyCount = 0;
+		for (const candidate of history) {
+			if (historyCount >= historyLimit) break;
+			if (seen.has(candidate.url)) continue;
+			seen.add(candidate.url);
+			results.push({ url: candidate.url, title: candidate.title, source: candidate.source });
+			historyCount += 1;
+		}
+		for (const candidate of [...bookmarks, ...shortcuts]) push(candidate);
+		return results;
+	}
+
+	const scored = [...history, ...bookmarks, ...shortcuts]
+		.map((candidate) => ({ candidate, score: scoreCandidate(candidate, lower) }))
+		.filter(({ score }) => score > 0)
+		.sort((a, b) => {
+			if (a.score !== b.score) return b.score - a.score;
+			const priority = (source: SuggestionSource) => (source === 'bookmark' ? 0 : 1);
+			const sourceDiff = priority(a.candidate.source) - priority(b.candidate.source);
+			if (sourceDiff !== 0) return sourceDiff;
+			return a.candidate.order - b.candidate.order;
+		});
+	for (const { candidate } of scored) push(candidate);
+	return results;
+}
