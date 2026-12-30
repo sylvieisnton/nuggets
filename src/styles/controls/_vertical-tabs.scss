@@ -10,6 +10,10 @@
 			margin-inline-start: calc(var(--tab-panel-pad) - var(--bar-padding));
 		}
 
+		#tab-menu + #back {
+			margin-inline-start: 0;
+		}
+
 		#tab-resize {
 			display: block;
 			position: fixed;
