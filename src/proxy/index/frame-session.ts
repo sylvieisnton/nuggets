@@ -2,7 +2,7 @@ import type { ProxyCtx, ScramjetClient } from '@mercuryworkshop/scramjet';
 import type { Frame, ManagedPlugin } from '@mercuryworkshop/scramjet-controller';
 import { afterParsed, watchPageIcon } from '../favicon.ts';
 import { PageHistory, type NavigationKind } from '../history.ts';
-import { captureNewTabs } from '../new-tab.ts';
+import { captureClientNewTabs } from '../new-tab.ts';
 import { historyLength, historyState, pageNavigation } from './navigation.ts';
 import type { NavigationLike } from './types.ts';
 
@@ -57,10 +57,10 @@ export function registerPageSession({
 		try {
 			onFrame?.(page);
 		} catch {}
+		if (onNewTab) captureClientNewTabs(client, page, onNewTab, newTabSignal);
 		if (!isTopLevel) return;
 		const doc = page.document;
 		const history = new PageHistory(client.url.href, historyState(page), historyLength(page));
-		if (onNewTab) captureNewTabs(client, page, onNewTab, newTabSignal);
 		state.cleanupPage?.();
 		state.iconDocument = doc;
 		state.pageWindow = page;

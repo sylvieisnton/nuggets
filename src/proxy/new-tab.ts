@@ -25,10 +25,12 @@ export function captureNewTabs(
 	page: Window,
 	openNewTab: (url: string) => void,
 	frameSignal?: AbortSignal,
-): () => void {
+): (superseded?: boolean) => void {
 	const events = new AbortController();
+	let superseded = false;
 	let session: CaptureSession | undefined;
-	const stop = () => {
+	const stop = (replaced = false) => {
+		superseded ||= replaced;
 		events.abort();
 		session?.clearTimers();
 	};
@@ -152,6 +154,7 @@ return roots;`,
 		client.Proxy('open', {
 			apply(ctx) {
 				const [href, target] = ctx.args;
+				if (superseded) return ctx.call();
 				if (!signal.aborted) {
 					if (!shouldCaptureWindowOpen(target)) return ctx.call();
 					if (
@@ -191,4 +194,19 @@ return roots;`,
 		stop();
 	}
 	return stop;
+}
+
+export function captureClientNewTabs(
+	client: ScramjetClient,
+	page: Window,
+	openNewTab: (url: string) => void,
+	frameSignal?: AbortSignal,
+): void {
+	let stop = captureNewTabs(client, page, openNewTab, frameSignal);
+	const sync = client.syncDocumentInit;
+	client.syncDocumentInit = (...args) => {
+		sync.apply(client, args);
+		stop(true);
+		stop = captureNewTabs(client, page, openNewTab, frameSignal);
+	};
 }
