@@ -1,6 +1,6 @@
 import { applySitePreferences, siteHost } from '../../settings/site-settings';
 import { icon } from '../../shared/icons';
-import { captureIcon, iconIsDark } from '../../shared/site-icons';
+import { captureIcon, iconIsDark, siteIcon } from '../../shared/site-icons';
 import { internalRoute, isInternalUrl, routes } from '../../pages/routes';
 import { setActiveTabPrivate } from '../../tabs/private';
 import { refreshBrowserView } from '../browser-view';
@@ -10,6 +10,16 @@ import { currentPair, isTabVisible, paneOf } from './splits';
 import { syncSplitLayout } from './split-layout';
 import { browserState, displayed, type Page, type Tab } from './state';
 import { applyActiveZoom } from './zoom';
+
+function applyFallbackIcon(tab: Tab, url: string) {
+	const { session } = tab;
+	void siteIcon(url, { private: tab.private }).then((source) => {
+		if (!source || tab.session !== session || session.favicon || displayed(tab).url !== url)
+			return;
+		session.favicon = source;
+		renderIcon(tab);
+	});
+}
 
 export function renderIcon(tab: Tab) {
 	const { favicon, pending } = tab.session;
@@ -26,6 +36,7 @@ export function renderIcon(tab: Tab) {
 	const navigatingElsewhere = Boolean(pending && pending !== tab.session.page.url);
 	if (!favicon || !url || navigatingElsewhere) {
 		tab.icon.innerHTML = icon(url ? 'globe' : 'nuggets');
+		if (url && !navigatingElsewhere) applyFallbackIcon(tab, url);
 		return;
 	}
 	const existing = tab.icon.querySelector<HTMLImageElement>('img');
