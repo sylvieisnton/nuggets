@@ -56,8 +56,12 @@ export function matchGames(
 	return distinctTitles(ranked).slice(0, limit);
 }
 
+export function availableGames(): readonly CompactGame[] {
+	return cachedGames() ?? loaded ?? [];
+}
+
 export function suggestGames(query: string): CompactGame[] {
-	return matchGames(query, cachedGames() ?? loaded ?? []);
+	return matchGames(query, availableGames());
 }
 
 export function loadGameSuggestions(): Promise<boolean> {

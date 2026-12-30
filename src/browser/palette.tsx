@@ -1,12 +1,12 @@
 import { For, Show, createSignal, flush } from 'solid-js';
 import { render } from '@solidjs/web';
 import { readBookmarks } from '../library/bookmarks';
-import { readCachedImports } from '../games/loader';
 import { isGameHidden, readHiddenGames, recordRecentGame } from '../games/preferences';
 import { GameThumbnail } from '../games/thumbnail';
 import { icon } from '../shared/icons';
 import { readEntries } from '../shared/storage';
 import { activeTabIsPrivate } from '../tabs/private';
+import { availableGames, loadGameSuggestions } from './game-suggestions';
 import { registeredPaletteItems } from './palette/actions';
 import {
 	bookmarkPaletteItems,
@@ -56,7 +56,7 @@ export type {
 
 export function collectPaletteItems(options: PaletteOptions): PaletteItem[] {
 	const hidden = readHiddenGames();
-	const games = (readCachedImports() ?? []).filter(
+	const games = availableGames().filter(
 		(game) => !hidden.length || !isGameHidden(game.url, hidden),
 	);
 	const isPrivate = options.isPrivate?.() ?? activeTabIsPrivate();
@@ -177,6 +177,14 @@ function search(): void {
 	setHighlighted(Math.min(highlighted(), Math.max(0, flat.length - 1)));
 	flush();
 	scrollToHighlighted();
+}
+
+async function addLateGames(): Promise<void> {
+	if (!(await loadGameSuggestions()) || !paletteOptions || !dialog?.open) return;
+	const selected = results()[highlighted()]?.id;
+	items = collectPaletteItems(paletteOptions);
+	search();
+	highlight(results().findIndex((item) => item.id === selected));
 }
 
 function PaletteOption(props: PaletteRow) {
@@ -355,6 +363,7 @@ export function openPalette(): void {
 	search();
 	input.focus();
 	input.select();
+	void addLateGames();
 }
 
 export function closePalette(): void {
