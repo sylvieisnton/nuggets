@@ -2,7 +2,7 @@ import { toThemeData } from '../../appearance/theme-presets';
 import { normalizeFolders, readBookmarkFolders } from '../../library/bookmarks';
 import { customThemesKey, readCustomThemes } from '../../appearance/custom-themes';
 import { invalidateHistoryUndo } from '../../library/history-undo';
-import { storage } from '../../shared/storage';
+import { storage, compactIcons, readEntries, type Entry } from '../../shared/storage';
 import {
 	dataImportSectionLabels,
 	dataSectionKeys,
@@ -55,7 +55,7 @@ function entrySection(key: 'bookmarks' | 'history' | 'downloads'): Section {
 	return section(
 		key,
 		normalizeEntries,
-		() => normalizeAllEntries(readStoredArray(key)),
+		() => normalizeAllEntries(key === 'history' ? readEntries(key) : readStoredArray(key)),
 		(current, added) => mergeEntries(current, added, key, sectionLimit(key)),
 	);
 }
@@ -180,7 +180,8 @@ export function applyDataImport(
 		if (!sections.has(key) || skippedSections.has(key)) continue;
 		const { storageKey, incoming, merge } = dataSections[key];
 		const items = mode === 'merge' ? merge(list(key)).items : incoming(list(key));
-		writes.push({ key: storageKey, value: JSON.stringify(items) });
+		const stored = key === 'history' ? compactIcons(items as Entry[]) : items;
+		writes.push({ key: storageKey, value: JSON.stringify(stored) });
 		counts[key] = items.length;
 		if (key === 'history') historyApplied = true;
 	}

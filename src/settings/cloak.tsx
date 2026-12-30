@@ -48,6 +48,7 @@ export {
 export type { ComboEvent } from './cloak/combo';
 export { readPanicKeyConfig, silenceMedia, triggerPanic } from './cloak/panic';
 export type { PanicKeyConfig, PanicActionOptions } from './cloak/panic';
+export { canOpenAboutBlank, openInAboutBlank } from './cloak/about-blank';
 export { watchCloakFrame } from './cloak/tab-frames';
 export { applyCloak, isCloakAway, initCloak } from './cloak/tab-disguise';
 export { fetchSiteDisguise, siteLookupTimeoutMs } from './cloak/site';

@@ -4,6 +4,7 @@ export const togglePreferences = {
 	bar: { label: 'Show bookmarks bar', defaultOn: false },
 	record: { label: 'Save browsing history', defaultOn: true },
 	downloadNotify: { label: 'Download notifications', defaultOn: true },
+	searchSuggestions: { label: 'Search suggestions', defaultOn: true },
 	roundedCorners: { label: 'Rounded corners', defaultOn: true },
 	motion: { label: 'Animations and transitions', defaultOn: true },
 	tiles: { label: 'Show shortcuts', defaultOn: true },

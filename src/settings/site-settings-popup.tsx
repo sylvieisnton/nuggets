@@ -13,6 +13,7 @@ import { icon } from '../shared/icons';
 import { effectiveSiteSettings, siteControlAvailability } from './private-site-controls';
 import { isSiteUrl, resetSiteSettings, setSiteMuted, siteSettings } from './site-settings';
 import { activeTabIsPrivate } from '../tabs/private';
+import { clearSiteData } from './site-data';
 import { defaultZoom, nextZoom, zoomLabel } from './zoom';
 import { createSitePopupController, PopupIcon, type SitePopupContent } from '../shared/site-popup';
 import './site-settings-popup.scss';
@@ -109,7 +110,28 @@ function resetSite(refresh: () => void): void {
 
 const privateNoteId = 'site-settings-private-note';
 
+async function clearData(): Promise<void> {
+	const url = activeTabUrl();
+	const host = URL.parse(url)?.hostname;
+	if (!host || !isSiteUrl(url)) return;
+	const cleared = await clearSiteData(host);
+	notify(
+		cleared ? `Cleared site data for ${host}` : `Could not clear all site data for ${host}.`,
+	);
+	if (activeTabUrl() === url) reload();
+}
+
 function SiteSettingsView(props: { view: SiteView; refresh: () => void }) {
+	const [armedHost, setArmedHost] = createSignal('');
+	const armed = () => props.view.hasSite && armedHost() === props.view.state.host;
+	const onClearData = () => {
+		if (!armed()) {
+			setArmedHost(props.view.state.host);
+			return;
+		}
+		setArmedHost('');
+		void clearData();
+	};
 	const zoomDisabled = (direction: 1 | -1) =>
 		!props.view.hasSite || nextZoom(props.view.state.zoom, direction) === props.view.state.zoom;
 	const describedBy = () => (props.view.isPrivate ? privateNoteId : undefined);
@@ -188,6 +210,18 @@ function SiteSettingsView(props: { view: SiteView; refresh: () => void }) {
 			>
 				<PopupIcon name="rotate-ccw" />
 				<span>Reset for this site</span>
+			</button>
+			<button
+				type="button"
+				class="site-settings-reset"
+				disabled={!props.view.hasSite}
+				title="Signs you out of this site and deletes its saved data, including game saves."
+				onClick={onClearData}
+			>
+				<PopupIcon name="eraser" />
+				<span aria-live="polite">
+					{armed() ? 'Click again to clear' : 'Clear cookies and site data'}
+				</span>
 			</button>
 		</>
 	);

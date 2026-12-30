@@ -48,7 +48,7 @@ export const cloakPresets: readonly CloakPreset[] = [
 ];
 
 export const cloakKeywords =
-	'privacy tab disguise preset copy from a site site url website favicon only when i switch away panic key panic key combo panic url shortcut combo url leave redirect cover hide confirm before leaving close reload prompt';
+	'privacy tab disguise preset copy from a site site url website favicon only when i switch away panic key panic key combo panic url shortcut combo url leave redirect cover hide confirm before leaving close reload prompt open in about:blank blank tab';
 
 export function cloakMatchesQuery(query: string): boolean {
 	return !query || `Privacy ${cloakKeywords}`.toLowerCase().includes(query);

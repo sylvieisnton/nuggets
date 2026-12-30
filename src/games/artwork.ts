@@ -1,5 +1,6 @@
 import { readImageDataUrl, readResponsePrefix } from '../shared/image-data';
 import { proxiedUrl } from '../proxy';
+import { readStoredArtwork, storeArtwork } from './artwork-cache';
 import { isHttpUrl, pruneExpired } from '../shared/utils';
 
 const sources = [
@@ -132,7 +133,13 @@ function sharedPreviewRequest(
 	misses.delete(url);
 	const existing = pending.get(url);
 	if (existing) return existing;
-	const task = fetchImage()
+	const task = readStoredArtwork(url)
+		.then(async (stored) => {
+			if (stored) return stored;
+			const fetched = await fetchImage();
+			if (fetched) void storeArtwork(url, fetched);
+			return fetched;
+		})
 		.then((image) => {
 			if (image) cacheImage(url, image);
 			return image;
@@ -143,14 +150,24 @@ function sharedPreviewRequest(
 	return task;
 }
 
+function imageKey(url: string): string | undefined {
+	if (!isHttpUrl(url)) return;
+	const normalized = new URL(url);
+	normalized.hash = '';
+	return normalized.href;
+}
+
+export function cachedImage(url: string): string | undefined {
+	const key = imageKey(url);
+	return key ? readCachedImage(key) : undefined;
+}
+
 export function loadCatalogImage(
 	imageUrl: string,
 	mayLoad: () => boolean = () => true,
 ): Promise<string | undefined> {
-	const url = isHttpUrl(imageUrl) ? new URL(imageUrl) : undefined;
-	if (!url) return Promise.resolve(undefined);
-	url.hash = '';
-	const key = url.href;
+	const key = imageKey(imageUrl);
+	if (!key) return Promise.resolve(undefined);
 	return sharedPreviewRequest(key, mayLoad, () => fetchCatalogImage(key, mayLoad));
 }
 
@@ -158,9 +175,7 @@ export function loadGamePreviewImage(
 	gameUrl: string,
 	mayLoad: () => boolean = () => true,
 ): Promise<string | undefined> {
-	if (!isHttpUrl(gameUrl)) return Promise.resolve(undefined);
-	const normalized = new URL(gameUrl);
-	normalized.hash = '';
-	const url = normalized.href;
+	const url = imageKey(gameUrl);
+	if (!url) return Promise.resolve(undefined);
 	return sharedPreviewRequest(url, mayLoad, () => fetchPreview(url, mayLoad));
 }

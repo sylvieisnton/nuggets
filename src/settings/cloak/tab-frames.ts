@@ -1,5 +1,5 @@
 import { comboMatches, isCapturingCombo } from './combo';
-import { readPanicKeyConfig, silenceMedia, triggerPanic } from './panic';
+import { leaveTo, readPanicKeyConfig, silenceMedia, triggerPanic } from './panic';
 
 function handleCloakKeydown(event: KeyboardEvent): void {
 	if (isCapturingCombo() || !event.isTrusted) return;
@@ -12,7 +12,7 @@ function handleCloakKeydown(event: KeyboardEvent): void {
 	if (event.repeat) return;
 	triggerPanic(config, {
 		silence: () => silenceMedia(),
-		replace: (url) => window.location.replace(url),
+		replace: (url) => leaveTo(url),
 	});
 }
 

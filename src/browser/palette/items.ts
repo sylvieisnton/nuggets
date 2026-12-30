@@ -71,6 +71,7 @@ export function gamePaletteItems(
 		subtitle: game.tags.length ? game.tags.join(', ') : game.source,
 		keywords: ['game', 'games', game.url, game.source, ...game.tags],
 		icon: 'gamepad',
+		art: { image: game.image, url: game.url },
 		run: () => launch(game),
 	}));
 }

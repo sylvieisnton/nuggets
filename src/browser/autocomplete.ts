@@ -1,26 +1,30 @@
 import { readEntries } from '../shared/storage';
 import { isHttpUrl } from '../shared/utils';
 
-type SuggestionSource = 'history' | 'bookmark';
+type SuggestionSource = 'history' | 'bookmark' | 'tab';
 
-type SuggestionEntry = { url: string; title: string };
+type SuggestionEntry = { url: string; title: string; visits?: number };
+
+type OpenTab = SuggestionEntry & { select: () => void };
 
 export type AddressSuggestion = {
 	url: string;
 	title: string;
 	source: SuggestionSource;
+	select?: () => void;
 };
 
 export type SuggestionSources = {
 	history?: readonly SuggestionEntry[];
 	bookmarks?: readonly SuggestionEntry[];
 	shortcuts?: readonly SuggestionEntry[];
+	tabs?: readonly OpenTab[];
 };
 
 export const defaultSuggestionLimit = 6;
 const emptyQueryHistoryLimit = 5;
 
-function readSuggestionSources(): SuggestionSources {
+export function readSuggestionSources(): SuggestionSources {
 	return {
 		history: readEntries('history'),
 		bookmarks: readEntries('bookmarks'),
@@ -42,6 +46,7 @@ type Candidate = {
 	title: string;
 	source: SuggestionSource;
 	order: number;
+	visits: number;
 };
 
 function collect(
@@ -60,7 +65,7 @@ function collect(
 		if (!url || !isAllowedUrl(url)) continue;
 		if (isInternal(url) && !allowInternal) continue;
 		const title = typeof entry.title === 'string' && entry.title.trim() ? entry.title : url;
-		result.push({ url, title, source, order });
+		result.push({ url, title, source, order, visits: entry.visits ?? 1 });
 		order += 1;
 	}
 	return result;
@@ -96,12 +101,22 @@ export function suggestAddress(
 		(entry, index) => ({ ...entry, order: bookmarks.length + 1000 + index }),
 	);
 
+	const openTabs = new Map<string, OpenTab>();
+	for (const tab of lower ? (sources.tabs ?? []) : []) openTabs.set(tab.url, tab);
+	const tabs = collect([...openTabs.values()], 'tab', 0, allowInternal);
+
 	const results: AddressSuggestion[] = [];
 	const seen = new Set<string>();
 	const push = (candidate: Candidate) => {
 		if (results.length >= max || seen.has(candidate.url)) return;
 		seen.add(candidate.url);
-		results.push({ url: candidate.url, title: candidate.title, source: candidate.source });
+		const { url, title } = candidate;
+		const tab = openTabs.get(url);
+		results.push(
+			tab
+				? { url, title, source: 'tab', select: tab.select }
+				: { url, title, source: candidate.source },
+		);
 	};
 
 	if (!lower) {
@@ -118,16 +133,45 @@ export function suggestAddress(
 		return results;
 	}
 
-	const scored = [...history, ...bookmarks, ...shortcuts]
+	const priority: Record<SuggestionSource, number> = { tab: 0, bookmark: 1, history: 2 };
+	const scored = [...tabs, ...history, ...bookmarks, ...shortcuts]
 		.map((candidate) => ({ candidate, score: scoreCandidate(candidate, lower) }))
 		.filter(({ score }) => score > 0)
 		.sort((a, b) => {
 			if (a.score !== b.score) return b.score - a.score;
-			const priority = (source: SuggestionSource) => (source === 'bookmark' ? 0 : 1);
-			const sourceDiff = priority(a.candidate.source) - priority(b.candidate.source);
+			const sourceDiff = priority[a.candidate.source] - priority[b.candidate.source];
 			if (sourceDiff !== 0) return sourceDiff;
+			if (a.candidate.visits !== b.candidate.visits) {
+				return b.candidate.visits - a.candidate.visits;
+			}
 			return a.candidate.order - b.candidate.order;
 		});
 	for (const { candidate } of scored) push(candidate);
 	return results;
+}
+
+export function inlineCompletion(
+	typed: string,
+	sources: SuggestionSources = readSuggestionSources(),
+): string | undefined {
+	const lower = typed.toLowerCase();
+	if (!lower || /\s/.test(lower) || lower.includes('://')) return undefined;
+	const entries = [
+		...collect(sources.bookmarks, 'bookmark', 0, false),
+		...collect(sources.history, 'history', 0, false),
+	];
+	let best: { text: string; weight: number } | undefined;
+	for (const entry of entries) {
+		if (!entry.url.startsWith('https://')) continue;
+		const full = entry.url.slice('https://'.length);
+		const address = lower.startsWith('www.') ? full : full.replace(/^www\./, '');
+		if (!address.toLowerCase().startsWith(lower)) continue;
+		const slash = address.indexOf('/');
+		const host = slash === -1 ? address : address.slice(0, slash);
+		const text = lower.includes('/') ? address.replace(/\/$/, '') : host;
+		if (text.length <= typed.length) continue;
+		const weight = entry.visits + (entry.source === 'bookmark' ? 5 : 0);
+		if (!best || weight > best.weight) best = { text, weight };
+	}
+	return best && typed + best.text.slice(typed.length);
 }

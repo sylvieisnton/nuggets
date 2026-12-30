@@ -1,6 +1,6 @@
 import type { Entry } from '../shared/storage';
 
-export const historyLimit = 150;
+export const historyLimit = 1000;
 
 let historyUndoGeneration = 0;
 

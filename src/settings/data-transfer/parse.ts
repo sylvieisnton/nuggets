@@ -3,7 +3,7 @@ import { normalizeFolder } from '../../library/bookmarks';
 import { readCustomThemes } from '../../appearance/custom-themes';
 import { isValidCloakSiteIcon, normalizeSiteUrl } from '../cloak/model';
 import { isStoredImageDataUrl, maxImageDataUrlLength } from '../../shared/image-data';
-import { storage } from '../../shared/storage';
+import { storage, readEntries } from '../../shared/storage';
 import {
 	DATA_VERSION,
 	dataSectionKeys,
@@ -57,6 +57,13 @@ function normalizeEntry(value: unknown): DataEntry | undefined {
 	const entry: DataEntry = { url: trimmedUrl, title };
 	if (typeof value.time === 'number' && Number.isFinite(value.time)) entry.time = value.time;
 	if (validFavicon(value.favicon)) entry.favicon = value.favicon;
+	if (
+		typeof value.visits === 'number' &&
+		Number.isSafeInteger(value.visits) &&
+		value.visits > 0
+	) {
+		entry.visits = value.visits;
+	}
 	if (typeof value.size === 'number' && Number.isFinite(value.size) && value.size >= 0) {
 		entry.size = value.size;
 	}
@@ -152,7 +159,7 @@ export function exportData(): NuggetsData {
 		version: DATA_VERSION,
 		exportedAt: new Date().toISOString(),
 		bookmarks: normalizeEntries(readStoredArray('bookmarks')),
-		history: normalizeEntries(readStoredArray('history')),
+		history: normalizeEntries(readEntries('history')),
 		downloads: normalizeEntries(readStoredArray('downloads')),
 		shortcuts: normalizeShortcuts(readStoredArray('shortcuts')),
 		customThemes: readCustomThemes().slice(0, maxTransferEntries).map(toThemeData),

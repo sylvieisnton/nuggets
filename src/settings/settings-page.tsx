@@ -14,8 +14,18 @@ import {
 } from './data-transfer';
 import { clearDownloads } from '../library/downloads';
 import { invalidateHistoryUndo } from '../library/history-undo';
+import { clearSiteData } from './site-data';
 import { cloakMatchesQuery, renderCloakSettings } from './cloak';
-import { Card, Empty, FieldRow, Glyph, SelectControl, orderedCards } from '../pages/ui';
+import {
+	Card,
+	Empty,
+	FieldRow,
+	Glyph,
+	SelectControl,
+	ToggleSwitch,
+	orderedCards,
+} from '../pages/ui';
+import { preferenceEnabled, setPreference } from '../shared/preferences';
 import { applyWispServer } from '../proxy/index.ts';
 import { defaultWispServer } from '../proxy/wisp';
 import { storage, writeEntries } from '../shared/storage';
@@ -64,6 +74,14 @@ function SettingsView(props: SettingsViewProps) {
 			writeEntries('history', []);
 		}
 		if (selected.has('downloads')) clearDownloads();
+		if (selected.has('siteData')) {
+			void clearSiteData().then((cleared) => {
+				window.dispatchEvent(new Event('sitedatacleared'));
+				notify(
+					cleared ? 'Cookies and site data cleared' : 'Could not clear all site data.',
+				);
+			});
+		}
 		if (selected.has('bookmarks')) {
 			writeEntries('bookmarks', []);
 			writeBookmarkFolders([]);
@@ -155,17 +173,30 @@ function SettingsView(props: SettingsViewProps) {
 								<For each={group.fields}>
 									{(setting) => (
 										<FieldRow label={setting.label}>
-											<SelectControl
-												label={setting.label}
-												choices={setting.choices}
-												value={
-													storage[setting.key] ?? setting.fallback ?? ''
-												}
-												onchange={(value) => {
-													storage[setting.key] = value;
-													props.actions.changed();
-												}}
-											/>
+											{setting.toggle ? (
+												<ToggleSwitch
+													label={setting.label}
+													checked={preferenceEnabled(setting.toggle)}
+													onchange={(checked) => {
+														setPreference(setting.toggle!, checked);
+														props.actions.changed();
+													}}
+												/>
+											) : (
+												<SelectControl
+													label={setting.label}
+													choices={setting.choices}
+													value={
+														storage[setting.key] ??
+														setting.fallback ??
+														''
+													}
+													onchange={(value) => {
+														storage[setting.key] = value;
+														props.actions.changed();
+													}}
+												/>
+											)}
 										</FieldRow>
 									)}
 								</For>

@@ -1,6 +1,10 @@
 import { engines } from '../../browser/address';
 import { storage } from '../../shared/storage';
-import { choicePreferences } from '../../shared/preferences';
+import {
+	choicePreferences,
+	togglePreferences,
+	type TogglePreferenceKey,
+} from '../../shared/preferences';
 import {
 	tabSleepChoices,
 	tabSleepDefaultChoice,
@@ -28,12 +32,19 @@ export type Setting = {
 	label: string;
 	choices: readonly string[];
 	fallback?: string;
+	toggle?: TogglePreferenceKey;
 };
 export const settings: { title: string; fields: Setting[] }[] = [
 	{
 		title: routes.settings.cards.browser,
 		fields: [
 			{ key: 'engine', ...choicePreferences.engine, choices: engines },
+			{
+				key: 'searchSuggestions',
+				label: togglePreferences.searchSuggestions.label,
+				choices: [],
+				toggle: 'searchSuggestions',
+			},
 			{ key: 'layout', ...choicePreferences.layout },
 			{ key: 'newtab', ...choicePreferences.newtab },
 			{
@@ -115,7 +126,7 @@ type DataTool = {
 export const dataTools = [
 	{ label: 'Export data', symbol: 'file-down', keywords: 'export import backup data' },
 	{ label: 'Import data', symbol: 'file-up', keywords: 'export import backup data' },
-	{ label: 'Clear browsing data', symbol: 'trash' },
+	{ label: 'Clear browsing data', symbol: 'trash', keywords: 'cookies site data sign out' },
 	{ label: 'Reset settings', symbol: 'restore' },
 ] as const satisfies readonly DataTool[];
 

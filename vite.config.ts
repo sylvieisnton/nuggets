@@ -3,6 +3,7 @@ import { scramjetPath } from '@mercuryworkshop/scramjet/path';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, normalizePath } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { gatePlugin } from './server/gate-plugin.ts';
 import { proxyWorker } from './server/proxy-worker.ts';
 import { loopback, sharedHost } from './server/wisp.ts';
 
@@ -21,6 +22,7 @@ const serverOptions = {
 
 export default defineConfig({
 	plugins: [
+		gatePlugin(),
 		solid(),
 		proxyWorker(),
 		viteStaticCopy({

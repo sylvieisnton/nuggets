@@ -15,7 +15,9 @@ import {
 } from '../browser/browser';
 import type { FindBarController } from '../browser/find-bar';
 import { registerPaletteAction } from '../browser/palette';
+import { pictureInPictureAvailable, togglePictureInPicture } from '../browser/picture-in-picture';
 import type { StartDialogController } from '../new-tab/start-dialog';
+import { canOpenAboutBlank, openInAboutBlank } from '../settings/cloak/about-blank';
 import { copyText } from '../shared/clipboard';
 import { $ } from './dom';
 
@@ -146,6 +148,22 @@ export function registerCorePaletteActions(options: PaletteActionsOptions) {
 		keywords: ['fullscreen', 'expand', 'maximize'],
 		icon: 'expand',
 		run: () => $('fullscreen').click(),
+	});
+	registerPaletteAction({
+		id: 'picture-in-picture',
+		title: 'Picture-in-picture',
+		keywords: ['pip', 'video', 'float', 'mini player', 'popout'],
+		icon: 'external',
+		available: pictureInPictureAvailable,
+		run: () => void togglePictureInPicture(),
+	});
+	registerPaletteAction({
+		id: 'about-blank',
+		title: 'Open in about:blank',
+		keywords: ['cloak', 'hide', 'disguise', 'stealth', 'blank'],
+		icon: 'eye-off',
+		available: canOpenAboutBlank,
+		run: () => void openInAboutBlank(),
 	});
 	registerPaletteAction({
 		id: 'keyboard-shortcuts',

@@ -11,6 +11,7 @@ export type PaletteItem = {
 	subtitle?: string;
 	keywords?: readonly string[];
 	icon?: string;
+	art?: { image: string; url: string };
 	penalty?: number;
 	run: () => void | Promise<void>;
 };

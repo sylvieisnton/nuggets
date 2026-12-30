@@ -154,5 +154,6 @@ export function initCloak(): void {
 	window.addEventListener('focus', updateAwayState);
 	document.addEventListener('visibilitychange', updateAwayState);
 	watchCloakFrame(window);
+	if (window.top !== window) watchCloakFrame(window.top);
 	applyCloak();
 }

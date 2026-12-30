@@ -2,7 +2,6 @@ import { currentPage, navigate, newTab, openInternal } from '../browser/browser'
 import { updateLibraryEntryIcon } from '../library/library-page/controller';
 import { renderBookmarkBar } from '../library/bookmark-bar';
 import { refreshPageContent } from '../pages/pages';
-import { outerPageTitle } from '../pages/title';
 import { internalRoute, isInternalUrl } from '../pages/routes';
 import { setControlLabel } from '../shared/utils';
 import { captureIcon } from '../shared/site-icons';
@@ -120,7 +119,6 @@ export function createLibrary(options: LibraryOptions): Library {
 	function syncPageTitle() {
 		const { url, title } = currentPage();
 		const isPrivate = activeTabIsPrivate();
-		document.title = outerPageTitle(title, isPrivate);
 		if (isPrivate) return;
 		if (!url || url === title) return;
 		for (const key of ['history', 'bookmarks']) {
@@ -215,7 +213,8 @@ export function createLibrary(options: LibraryOptions): Library {
 			const previous = history.find((entry) => entry.url === page.url);
 			const favicon = page.favicon ?? previous?.favicon;
 			const rest = history.filter((p) => p.url !== page.url);
-			const entry = { ...page, time: page.time ?? Date.now(), favicon };
+			const visits = previous ? (previous.visits ?? 1) + 1 : 1;
+			const entry = { ...page, time: page.time ?? Date.now(), favicon, visits };
 			try {
 				save('history', [entry, ...rest].slice(0, historyLimit));
 			} catch {

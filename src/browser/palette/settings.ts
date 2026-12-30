@@ -92,6 +92,7 @@ export function settingPaletteItems(options: PaletteOptions): PaletteItem[] {
 	toggle('bookmarks-bar', 'bar', ['bookmarks', 'toolbar', 'bar']);
 	toggle('history-recording', 'record', ['history', 'record', 'privacy']);
 	toggle('download-notifications', 'downloadNotify', ['downloads', 'notify', 'alerts']);
+	toggle('search-suggestions', 'searchSuggestions', ['search', 'autocomplete', 'privacy']);
 	toggle('rounded-corners', 'roundedCorners', ['appearance', 'radius', 'shape']);
 	toggle('animations', 'motion', ['motion', 'reduce motion', 'appearance']);
 	toggle('shortcuts', 'tiles', ['start page', 'new tab', 'tiles']);

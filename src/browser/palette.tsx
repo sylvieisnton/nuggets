@@ -3,6 +3,7 @@ import { render } from '@solidjs/web';
 import { readBookmarks } from '../library/bookmarks';
 import { readCachedImports } from '../games/loader';
 import { isGameHidden, readHiddenGames, recordRecentGame } from '../games/preferences';
+import { GameThumbnail } from '../games/thumbnail';
 import { icon } from '../shared/icons';
 import { readEntries } from '../shared/storage';
 import { activeTabIsPrivate } from '../tabs/private';
@@ -192,11 +193,19 @@ function PaletteOption(props: PaletteRow) {
 			onPointerEnter={() => highlight(props.index)}
 			onClick={() => choose(props.index)}
 		>
-			<span
-				class="palette-option-icon"
-				aria-hidden="true"
-				innerHTML={icon(props.item.icon ?? defaultItemIcon(props.item))}
-			/>
+			{props.item.art ? (
+				<GameThumbnail
+					class="palette-option-art"
+					image={props.item.art.image}
+					url={props.item.art.url}
+				/>
+			) : (
+				<span
+					class="palette-option-icon"
+					aria-hidden="true"
+					innerHTML={icon(props.item.icon ?? defaultItemIcon(props.item))}
+				/>
+			)}
 			<span class="palette-option-copy">
 				<span class="palette-option-title">{props.item.title}</span>
 				{props.item.subtitle ? (
@@ -262,7 +271,19 @@ function PaletteView() {
 				</Show>
 			</div>
 			<div class="palette-footer" aria-hidden="true">
-				↑↓ navigate · Enter run · Esc close
+				<span class="palette-hint">
+					<kbd>↑</kbd>
+					<kbd>↓</kbd>
+					navigate
+				</span>
+				<span class="palette-hint">
+					<kbd>Enter</kbd>
+					run
+				</span>
+				<span class="palette-hint">
+					<kbd>Esc</kbd>
+					close
+				</span>
 			</div>
 		</>
 	);

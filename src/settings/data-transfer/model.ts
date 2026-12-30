@@ -1,3 +1,4 @@
+import { historyLimit } from '../../library/history-undo';
 import type { ThemeData } from '../../appearance/theme-presets';
 import type { Entry } from '../../shared/storage';
 
@@ -7,7 +8,7 @@ export const dataFilename = 'nuggets-data.json';
 
 export const maxTransferEntries = 5000;
 
-export const maxHistoryEntries = 150;
+export const maxHistoryEntries = historyLimit;
 export const maxDownloadEntries = 250;
 export const maxShortcutEntries = 60;
 
@@ -28,6 +29,7 @@ export const dataSettingKeys = [
 	'newtab',
 	'motion',
 	'downloadNotify',
+	'searchSuggestions',
 	'roundedCorners',
 	'compactTabs',
 	'doubleClickCloseTab',

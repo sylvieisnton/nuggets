@@ -9,6 +9,7 @@ import {
 declare const self: ServiceWorkerGlobalScope;
 
 function isCacheableResponse(response: Response): boolean {
+	if (response.headers.get('cache-control')?.includes('no-store')) return false;
 	return response.ok && response.type !== 'opaque' && response.type !== 'error';
 }
 

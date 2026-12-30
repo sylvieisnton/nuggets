@@ -14,6 +14,11 @@ import {
 } from '../browser/browser';
 import type { FindBarController } from '../browser/find-bar';
 import { openPalette } from '../browser/palette';
+import {
+	pictureInPictureAvailable,
+	pictureInPictureOpen,
+	togglePictureInPicture,
+} from '../browser/picture-in-picture';
 import { readerModeAvailable, readerModeOpen, toggleReaderMode } from '../browser/reader-overlay';
 import type { StartDialogController } from '../new-tab/start-dialog';
 import { routes, type Route } from '../pages/routes';
@@ -78,6 +83,13 @@ export function initBrowserMenu(options: BrowserMenuOptions) {
 				label: readerModeOpen() ? 'Exit reader mode' : 'Reader mode',
 				icon: 'book-open',
 				action: toggleReaderMode,
+			});
+		}
+		if (pictureInPictureAvailable()) {
+			pageActions.push({
+				label: pictureInPictureOpen() ? 'Exit picture-in-picture' : 'Picture-in-picture',
+				icon: 'external',
+				action: () => void togglePictureInPicture(),
 			});
 		}
 		if (url) {

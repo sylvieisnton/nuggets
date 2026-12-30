@@ -11,6 +11,11 @@ const dataChoices = [
 	{ key: 'history', label: 'Browsing history', checked: true },
 	{ key: 'downloads', label: 'Download list', checked: true },
 	{ key: 'bookmarks', label: 'Bookmarks', checked: false },
+	{
+		key: 'siteData',
+		label: 'Cookies and site data (signs you out and deletes game saves)',
+		checked: false,
+	},
 ] as const;
 
 export function ClearDataPrompt(props: {

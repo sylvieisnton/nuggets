@@ -13,6 +13,7 @@ import {
 	navigate,
 	newTab,
 	openInternal,
+	reloadAllTabs,
 	tabSearchItems,
 } from './browser/browser';
 import { initCustomizeSidebar } from './appearance/customize-sidebar';
@@ -26,6 +27,7 @@ import { syncPageSidebar } from './pages/pages';
 import { internalRoute, isInternalUrl, routes } from './pages/routes';
 import { storage } from './shared/storage';
 import { initPalette } from './browser/palette';
+import type { CompactGame } from './games/types';
 import { initTabSearch } from './tabs/search';
 import { subscribeThemeScheme } from './appearance/theme-mode';
 import { initializeAdblock, subscribeAdblock } from './adblock';
@@ -190,34 +192,36 @@ registerCorePaletteActions({
 	dialogController,
 	getFindBar: () => findBar,
 });
+function playGame(game: CompactGame, isPrivate = activeTabIsPrivate()): void {
+	const request = {
+		id: game.id,
+		title: game.name,
+		url: game.url,
+		image: game.image,
+		source: game.source,
+		tags: game.tags,
+		private: isPrivate,
+	};
+	const results = internal.activePageResults();
+	if (
+		results &&
+		internalRoute(currentPage().url) === 'games' &&
+		playGameInView(results, request)
+	) {
+		return;
+	}
+	queueGameLaunch(request);
+	openInternal('games', { private: isPrivate });
+	const nextResults = internal.activePageResults();
+	if (nextResults && internalRoute(currentPage().url) === 'games') {
+		playPendingGameLaunch(nextResults);
+	}
+}
+
 initPalette({
 	navigate,
 	openInternal,
-	playGame(game, isPrivate = activeTabIsPrivate()) {
-		const request = {
-			id: game.id,
-			title: game.name,
-			url: game.url,
-			image: game.image,
-			source: game.source,
-			tags: game.tags,
-			private: isPrivate,
-		};
-		const results = internal.activePageResults();
-		if (
-			results &&
-			internalRoute(currentPage().url) === 'games' &&
-			playGameInView(results, request)
-		) {
-			return;
-		}
-		queueGameLaunch(request);
-		openInternal('games', { private: isPrivate });
-		const nextResults = internal.activePageResults();
-		if (nextResults && internalRoute(currentPage().url) === 'games') {
-			playPendingGameLaunch(nextResults);
-		}
-	},
+	playGame,
 	isPrivate: activeTabIsPrivate,
 	tabs: tabSearchItems,
 	changed: () => {
@@ -239,7 +243,8 @@ initTabRailResize(() => layout.apply());
 findBar = initFindBar();
 initCloak();
 initLeaveGuard();
+window.addEventListener('sitedatacleared', () => reloadAllTabs());
 initBrowser();
-initAutocomplete({ navigate });
+initAutocomplete({ navigate, tabs: tabSearchItems, playGame: (game) => playGame(game) });
 subscribeThemeScheme(() => synchronize());
 layout.releaseLayoutTransitionLock();

@@ -75,6 +75,14 @@ export function silenceMedia(root?: Document): number {
 	return walk(start);
 }
 
+export function leaveTo(url: string, win: Window = window): void {
+	let target = win;
+	try {
+		if (win.top && win.top !== win && win.top.location.href) target = win.top;
+	} catch {}
+	target.location.replace(url);
+}
+
 export type PanicActionOptions = {
 	silence?: () => void;
 	replace?: (url: string) => void;
@@ -93,7 +101,7 @@ export function triggerPanic(config: PanicKeyConfig, options: PanicActionOptions
 	}
 	try {
 		if (options.replace) options.replace(url);
-		else location.replace(url);
+		else leaveTo(url);
 		return true;
 	} catch {
 		return false;

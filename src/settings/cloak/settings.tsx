@@ -26,6 +26,7 @@ import { comboDisplay, comboFromEvent, isModifierOnly, setCapturingCombo } from 
 import { readPanicKeyConfig } from './panic';
 import { fetchSiteDisguise } from './site';
 import { applyCloak } from './tab-disguise';
+import { canOpenAboutBlank, openInAboutBlank } from './about-blank';
 import { routes } from '../../pages/routes';
 
 type CloakPresetSelection = TabDisguiseSettings['preset'];
@@ -175,6 +176,20 @@ export function CloakSettings(props: { changed: () => void }) {
 
 	return (
 		<>
+			<FieldRow
+				label="Open in about:blank"
+				tag="div"
+				description="Reopen Nuggets in a blank tab and send this one to the panic URL. The tab uses your disguise preset."
+			>
+				<button
+					type="button"
+					class="nuggets-page-button"
+					disabled={!canOpenAboutBlank()}
+					onClick={() => openInAboutBlank()}
+				>
+					Open
+				</button>
+			</FieldRow>
 			<FieldRow
 				label="Tab disguise"
 				tag="div"
