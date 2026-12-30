@@ -32,6 +32,16 @@ export function createAudioContextTracker(
 			const gain = context.createGain();
 			gain.gain.value = getVolume();
 			gain.connect(destination);
+			Object.defineProperties(gain, {
+				maxChannelCount: { configurable: true, get: () => destination.maxChannelCount },
+				channelCount: {
+					configurable: true,
+					get: () => destination.channelCount,
+					set: (count: number) => {
+						destination.channelCount = count;
+					},
+				},
+			});
 			const previousDestination = Object.getOwnPropertyDescriptor(context, 'destination');
 			Object.defineProperty(context, 'destination', {
 				configurable: true,

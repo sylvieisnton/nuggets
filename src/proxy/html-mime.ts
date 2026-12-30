@@ -1,12 +1,15 @@
 const convertibleMimeTypes = new Set(['', 'text/plain', 'application/octet-stream']);
 const htmlContentType = 'text/html; charset=utf-8';
 
-function isHtmlLikeUrl(url: URL): boolean {
+function isGnMathPage(url: URL): boolean {
 	return (
-		/\.html?(?:$|[-._])/i.test(url.pathname) ||
-		(url.hostname.toLowerCase() === 'raw.githubusercontent.com' &&
-			url.pathname.startsWith('/gn-math/html/'))
+		url.hostname.toLowerCase() === 'raw.githubusercontent.com' &&
+		url.pathname.startsWith('/gn-math/html/')
 	);
+}
+
+function isHtmlLikeUrl(url: URL): boolean {
+	return /\.html?(?:$|[-._])/i.test(url.pathname) || isGnMathPage(url);
 }
 
 export function shouldTreatAsHtml(url: URL, contentType: string | null): boolean {
@@ -31,4 +34,17 @@ export function normalizeHtmlContentType(
 		replaced = true;
 	}
 	if (!replaced) rawHeaders.push(['content-type', htmlContentType]);
+}
+
+export function removeGameSandboxPolicy(
+	url: URL,
+	headers: { delete(name: string): void },
+	rawHeaders?: [string, string][] | null,
+): void {
+	if (!isGnMathPage(url)) return;
+	headers.delete('content-security-policy');
+	if (!rawHeaders) return;
+	for (let i = rawHeaders.length - 1; i >= 0; i--) {
+		if (rawHeaders[i][0].toLowerCase() === 'content-security-policy') rawHeaders.splice(i, 1);
+	}
 }

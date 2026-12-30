@@ -2,7 +2,11 @@ import type { ScramjetClient } from '@mercuryworkshop/scramjet';
 import type { Frame, ManagedPlugin } from '@mercuryworkshop/scramjet-controller';
 import { adblockBlocksRequest, adblockCosmeticStyle, injectAdblockStyle } from '../../adblock';
 import { blockedProxyResponse, isBlockedProxyUrl } from '../blocked-hosts.ts';
-import { normalizeHtmlContentType, shouldTreatAsHtml } from '../html-mime.ts';
+import {
+	normalizeHtmlContentType,
+	removeGameSandboxPolicy,
+	shouldTreatAsHtml,
+} from '../html-mime.ts';
 import { stripFragment } from './navigation.ts';
 
 type FrameFetchState = {
@@ -130,6 +134,7 @@ export function registerFetchHooks({ frame, hooks, element, state }: FrameFetchI
 		}
 		if (shouldTreatAsHtml(url, props.response.headers.get('content-type'))) {
 			normalizeHtmlContentType(props.response.headers, props.response.rawHeaders);
+			removeGameSandboxPolicy(url, props.response.headers, props.response.rawHeaders);
 		}
 	});
 
