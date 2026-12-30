@@ -23,6 +23,14 @@
 		min-width: 0;
 	}
 
+	.nuggets-page-cloak-controls:has(> button:only-child) {
+		flex: none;
+	}
+
+	.nuggets-page-field:has(input[aria-label='Tab disguise']:not(:checked)) + .nuggets-page-field {
+		opacity: 0.5;
+	}
+
 	input[type='text'],
 	input[type='url'] {
 		flex: 1 1 220px;

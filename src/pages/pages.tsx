@@ -74,6 +74,8 @@ const pageConfig: Record<InternalPage, PageConfig> = {
 };
 
 const navigationStates = new WeakMap<HTMLElement, NavigationState>();
+const revealedOffsets = new WeakMap<Element, number>();
+const sectionActivationOffset = 96;
 
 function navigationState(container: HTMLElement): NavigationState {
 	let state = navigationStates.get(container);
@@ -114,6 +116,35 @@ function revealSection(container: HTMLElement, id: string): void {
 		content.scrollTop +
 			target.getBoundingClientRect().top -
 			content.getBoundingClientRect().top,
+	);
+	revealedOffsets.set(content, content.scrollTop);
+}
+
+function sectionInView(content: Element): string | undefined {
+	const cards = Array.from(
+		content.querySelectorAll<HTMLElement>('.nuggets-page-card[data-section]:not([hidden])'),
+	);
+	const atEnd =
+		content.scrollTop > 0 &&
+		content.scrollTop + content.clientHeight >= content.scrollHeight - 2;
+	const limit = content.getBoundingClientRect().top + sectionActivationOffset;
+	const passed = atEnd
+		? cards
+		: cards.filter((card) => card.getBoundingClientRect().top <= limit);
+	return (passed.at(-1) ?? cards[0])?.dataset.section;
+}
+
+function followScroll(shell: HTMLElement, onSection: (id: string) => void): void {
+	const content = shell.querySelector('.nuggets-page-content');
+	content?.addEventListener(
+		'scroll',
+		() => {
+			if (revealedOffsets.get(content) === content.scrollTop) return;
+			revealedOffsets.delete(content);
+			const id = sectionInView(content);
+			if (id) onSection(id);
+		},
+		{ passive: true },
 	);
 }
 
@@ -303,6 +334,9 @@ export function renderPage(
 		onDropFile: page === 'bookmarks' ? library?.importFile : undefined,
 	});
 	const results = shell.results;
+	if (page !== 'games' && page !== 'bookmarks') {
+		followScroll(shell.root, (id) => navigation.setActiveSection(page, id));
+	}
 	let retired = false;
 	let renderCleanup: (() => void) | undefined;
 

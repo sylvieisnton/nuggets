@@ -7,6 +7,10 @@ import { notify } from '../shared/utils';
 
 type Actions = { open: (value: string) => void; newTab: (value: string) => void };
 
+const authorLinks = [
+	['GitHub', 'More of my projects', 'https://github.com/sylvieisnton'],
+] as const;
+
 const projects = [
 	['Scramjet', 'https://github.com/MercuryWorkshop/scramjet'],
 	['Proxy Transports', 'https://github.com/MercuryWorkshop/proxy-transports'],
@@ -33,6 +37,18 @@ function copyDiagnostics() {
 	);
 }
 
+function OpenButton(props: { actions: Actions; url: string }): JSX.Element {
+	return (
+		<button
+			type="button"
+			class="nuggets-page-button"
+			onClick={() => props.actions.newTab(props.url)}
+		>
+			Open
+		</button>
+	);
+}
+
 function AboutPage(props: { actions: Actions }): JSX.Element {
 	const [storageUsed, setStorageUsed] = createSignal('Checking…');
 	navigator.storage
@@ -45,6 +61,17 @@ function AboutPage(props: { actions: Actions }): JSX.Element {
 		.catch(() => setStorageUsed('Not available in this browser'));
 
 	return orderedCards(routes.about.cards, {
+		author: () => (
+			<Card title={routes.about.cards.author}>
+				<For each={authorLinks}>
+					{([name, description, url]) => (
+						<FieldRow tag="div" label={name} description={description}>
+							<OpenButton actions={props.actions} url={url} />
+						</FieldRow>
+					)}
+				</For>
+			</Card>
+		),
 		diagnostics: () => (
 			<Card title={routes.about.cards.diagnostics}>
 				<FieldRow
@@ -76,13 +103,7 @@ function AboutPage(props: { actions: Actions }): JSX.Element {
 				<For each={projects}>
 					{([name, url]) => (
 						<FieldRow tag="div" label={name}>
-							<button
-								type="button"
-								class="nuggets-page-button"
-								onClick={() => props.actions.newTab(url)}
-							>
-								Open
-							</button>
+							<OpenButton actions={props.actions} url={url} />
 						</FieldRow>
 					)}
 				</For>

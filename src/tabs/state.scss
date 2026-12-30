@@ -21,6 +21,10 @@
 	}
 }
 
+.tab.sleeping:not(:hover, :focus-visible) .tab-sleep {
+	display: none;
+}
+
 .tab.sleeping .tab-icon,
 .tab.sleeping .tab-title {
 	opacity: 0.55;

@@ -168,7 +168,7 @@ body > header > nav {
 	min-width: 0;
 	min-height: var(--bar-height);
 	padding: var(--bar-padding);
-	gap: 3px;
+	gap: var(--bar-padding);
 	container-type: inline-size;
 	container-name: toolbar;
 
@@ -198,7 +198,6 @@ body > header > nav {
 	background: var(--chrome-well);
 	border: 1px solid var(--chrome-line);
 	border-radius: var(--radius-md);
-	margin: 0 6px;
 	padding: 3px;
 	gap: var(--control-gap);
 	min-height: var(--control-size);
@@ -210,7 +209,7 @@ body > header > nav {
 	}
 
 	> span {
-		margin-inline-start: calc((var(--control-size) - var(--control-icon-size)) / 2);
+		margin-inline-start: var(--bar-padding);
 	}
 
 	&:focus-within {
@@ -228,7 +227,7 @@ body > header > nav {
 #reader-mode,
 #site-settings {
 	border-radius: var(--control-radius);
-	@include square(var(--control-size));
+	@include square(calc(var(--control-size) - 2 * var(--bar-padding)));
 }
 
 #star.saved svg {

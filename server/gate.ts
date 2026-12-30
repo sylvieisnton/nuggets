@@ -1,6 +1,7 @@
 // Adapted from Lunar v3 (https://github.com/Lunar-Proxy/lunar-v3), server/index/gate.ts
 // Copyright (c) bearcattt, licensed under AGPL-3.0.
-// Modified: local import path; header order is ignored behind a reverse proxy.
+// Modified: local import path; header order is ignored behind a reverse proxy;
+// browser hard reloads are let through.
 
 import { checkUserAgent, type Browser } from './gate-user-agent.ts';
 
@@ -302,7 +303,8 @@ function detectScraper(headers: HeaderBag, rawHeaders?: readonly string[]): bool
 		}
 		if (header(headers, 'x-requested-with')) return true;
 		const pragma = header(headers, 'pragma');
-		if (pragma.length > 64 || NO_CACHE.test(pragma)) return true;
+		// A hard reload sends no-cache too, but it also reports user activation.
+		if (pragma.length > 64 || (NO_CACHE.test(pragma) && user !== '?1')) return true;
 
 		if (!browser.ios && secure && (chromium || firefox)) {
 			if (browser.major >= 90) {
@@ -371,7 +373,7 @@ export function isScraper(headers: HeaderBag, rawHeaders?: readonly string[]): b
 	}
 }
 
-export const GATE_COOKIE = 'g2';
+export const GATE_COOKIE = 'g3';
 
 export function hasGateCookie(headers: HeaderBag): boolean {
 	try {

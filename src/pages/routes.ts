@@ -61,6 +61,7 @@ export const routes = {
 		keywords: ['version', 'info'],
 		aliases: ['version'],
 		cards: {
+			author: 'Made by sylvieisnton',
 			diagnostics: 'Version and diagnostics',
 			builtWith: 'Built with',
 		},

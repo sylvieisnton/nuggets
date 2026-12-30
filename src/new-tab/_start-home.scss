@@ -51,6 +51,7 @@
 	background: var(--start-plate);
 	border: 1px solid var(--start-line);
 	border-radius: var(--radius-md);
+	outline-color: transparent;
 	box-shadow: 0 3px 12px color-mix(in srgb, var(--backdrop) 54%, transparent);
 	transition:
 		border-color 0.15s,
@@ -67,7 +68,7 @@
 	min-width: 42px;
 	min-height: var(--control-size);
 	padding: var(--pad-control);
-	gap: 4px;
+	gap: 6px;
 	color: var(--start-muted);
 	position: relative;
 	transition:
@@ -151,9 +152,7 @@
 		font-size: var(--control-font-size);
 		line-height: 1.25;
 		font-weight: var(--control-font-weight);
-		text-shadow:
-			0 1px 4px #090a13,
-			0 1px 10px #090a13;
+		text-shadow: 0 1px 4px #090a1399;
 	}
 }
 
@@ -234,9 +233,7 @@
 #start time {
 	color: var(--start-ink);
 	font-variant-numeric: tabular-nums;
-	text-shadow:
-		0 1px 5px #090a13,
-		0 1px 10px #090a13;
+	text-shadow: 0 1px 4px #090a1399;
 
 	span {
 		color: var(--start-muted);

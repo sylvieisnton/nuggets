@@ -179,7 +179,7 @@ export function CloakSettings(props: { changed: () => void }) {
 			<FieldRow
 				label="Open in about:blank"
 				tag="div"
-				description="Reopen Nuggets in a blank tab and send this one to the panic URL. The tab uses your disguise preset."
+				description="Reopen Nuggets in a blank tab and send this one to the panic URL. The tab uses your “Disguise as” choice."
 			>
 				<button
 					type="button"
@@ -205,9 +205,9 @@ export function CloakSettings(props: { changed: () => void }) {
 					}}
 				/>
 			</FieldRow>
-			<FieldRow label="Tab disguise preset" tag="div">
+			<FieldRow label="Disguise as" tag="div">
 				<SelectControl
-					label="Tab disguise preset"
+					label="Disguise as"
 					choices={presetChoices}
 					value={presetLabel(presetId())}
 					onchange={(value) => {

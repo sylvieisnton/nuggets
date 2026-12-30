@@ -21,6 +21,10 @@
 	@include group-label;
 }
 
+.nuggets-page-card > .nuggets-page-group-title {
+	padding-bottom: var(--pad-field);
+}
+
 .nuggets-page-list {
 	list-style: none;
 	margin: 0;
@@ -175,6 +179,11 @@
 	}
 }
 
+.nuggets-page-card > .nuggets-page-field:not(:has(~ :not([hidden], .nuggets-page-hint:empty))) {
+	min-height: calc(var(--page-field-height) - var(--pad-field));
+	padding-bottom: 0;
+}
+
 .nuggets-page-field-copy {
 	flex: 1;
 	min-width: 0;
@@ -221,6 +230,14 @@
 	color: var(--op-muted);
 	font-size: 12px;
 	line-height: 1.4;
+}
+
+.nuggets-page-card > .nuggets-page-hint:not(:has(~ :not([hidden]))) {
+	margin-bottom: 0;
+}
+
+.nuggets-page-card > .nuggets-page-hint:empty {
+	margin: 0;
 }
 
 .nuggets-page-hint {

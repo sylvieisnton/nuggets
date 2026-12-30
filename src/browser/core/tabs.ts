@@ -271,6 +271,11 @@ export function addTab(pinned: boolean, index: number, isPrivate = false): Tab {
 	return tab;
 }
 
+function replayStartAnimation(start: HTMLElement) {
+	start.hidden = true;
+	void start.offsetWidth;
+}
+
 export function openTab(
 	url: string,
 	pinned: boolean,
@@ -281,6 +286,7 @@ export function openTab(
 	const tab = addTab(pinned, index, options.private === true);
 	animateTabOpen(tab.button);
 	if (url) navigateTab(tab, resolveAddress(url, storage.engine), true);
+	else replayStartAnimation(browserState.ui.start);
 	selectTab(tab);
 	if (!url) browserState.ui.query.focus();
 	saveSession();

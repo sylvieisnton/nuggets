@@ -4,10 +4,10 @@
 	.vertical {
 		--sidebar-width: var(--tab-rail-width, 214px);
 		--tab-panel-pad: 6px;
+		--tab-icon-inset: 8px;
 
 		#tab-menu {
-			align-self: flex-start;
-			margin-inline-start: 0;
+			margin-inline-start: calc(var(--tab-panel-pad) - var(--bar-padding));
 		}
 
 		#tab-resize {
@@ -120,10 +120,6 @@
 			transition: none;
 		}
 
-		> header > nav #back {
-			margin-inline-start: calc(var(--pad-control) - var(--bar-padding));
-		}
-
 		#tab-panel {
 			position: fixed;
 			left: 0;
@@ -151,7 +147,7 @@
 			width: 100%;
 			margin-top: auto;
 			justify-content: flex-start;
-			padding: var(--pad-control) 5px;
+			padding: var(--pad-control) var(--tab-icon-inset);
 			gap: var(--pad-control);
 			overflow: hidden;
 			font-size: 12px;
@@ -169,7 +165,7 @@
 			width: 100%;
 			flex: none;
 			overflow: hidden;
-			padding-inline: 5px;
+			padding-inline: calc(var(--tab-icon-inset) - 1px);
 		}
 
 		#new-tab {
@@ -178,7 +174,7 @@
 			margin-top: 8px;
 			width: 100%;
 			justify-content: flex-start;
-			padding: var(--control-padding);
+			padding: 0 var(--tab-icon-inset);
 			gap: var(--control-gap);
 			font-size: var(--control-font-size);
 			white-space: nowrap;
@@ -216,16 +212,6 @@
 			display: none;
 		}
 
-		#tab-menu {
-			align-self: center;
-			margin-inline: 0;
-			width: 28px;
-		}
-
-		#tab-rail {
-			justify-content: center;
-		}
-
 		#new-tab::after {
 			display: none;
 		}
@@ -233,9 +219,8 @@
 		.tab {
 			@include square(var(--control-size));
 			min-width: var(--control-size);
-			margin-inline: auto;
 			flex: none;
-			justify-content: center;
+			justify-content: flex-start;
 			gap: 0;
 			padding-block: 6px;
 
@@ -247,10 +232,6 @@
 			.tab-close {
 				display: none;
 			}
-		}
-
-		#new-tab {
-			justify-content: center;
 		}
 	}
 }

@@ -188,13 +188,16 @@
 	gap: 2px;
 	min-width: 0;
 	margin: 0 0 4px;
-	padding-inline-start: 18px;
+	--nav-child-rail: calc(
+		var(--pad-field) + var(--control-icon-size) / 2 + var(--op-nav-rail-gap)
+	);
+	padding-inline-start: calc(var(--nav-child-rail) + 1px + var(--op-nav-rail-gap));
 
 	&::before {
 		content: '';
 		position: absolute;
 		inset-block: 0;
-		inset-inline-start: calc(17px - var(--op-nav-rail-gap));
+		inset-inline-start: var(--nav-child-rail);
 		width: 1px;
 		background: var(--op-nav-rail);
 		pointer-events: none;
@@ -203,11 +206,15 @@
 
 .nuggets-page-nav-subitem {
 	--nav-subitem-pad-inline: 8px;
+	--nav-subitem-indent: calc(
+		var(--control-icon-size) / 2 + var(--control-gap) - var(--op-nav-rail-gap)
+	);
 	position: relative;
 	display: block;
 	min-width: 0;
 	min-height: 26px;
 	padding: 3px var(--nav-subitem-pad-inline);
+	padding-inline-start: var(--nav-subitem-indent);
 	overflow: visible;
 	color: var(--op-muted);
 	font-size: var(--control-font-size-sm);
@@ -240,8 +247,7 @@
 
 	&[data-depth] {
 		padding-inline-start: calc(
-			var(--nav-subitem-pad-inline) + var(--nav-folder-depth, 0) *
-				var(--nav-folder-indent, 12px)
+			var(--nav-subitem-indent) + var(--nav-folder-depth, 0) * var(--nav-folder-indent, 12px)
 		);
 	}
 }

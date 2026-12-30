@@ -40,7 +40,7 @@ type Layout = {
 
 export function createLayout(options: LayoutOptions): Layout {
 	const { refreshBar, refreshPage } = options;
-	let tabMenuPlacement: 'strip' | 'panel' | undefined;
+	let tabMenuPlacement: 'strip' | 'toolbar' | undefined;
 
 	function revealActiveTab() {
 		document
@@ -53,8 +53,8 @@ export function createLayout(options: LayoutOptions): Layout {
 		const verticalDesktop = desktop && vertical;
 		$('tabs').setAttribute('aria-orientation', verticalDesktop ? 'vertical' : 'horizontal');
 		const tabMenu = $('tab-menu');
-		const target = verticalDesktop ? $('tab-panel') : document.querySelector('.strip')!;
-		const placement = verticalDesktop ? 'panel' : 'strip';
+		const target = document.querySelector(verticalDesktop ? 'body > header > nav' : '.strip')!;
+		const placement = verticalDesktop ? 'toolbar' : 'strip';
 		const from =
 			before ??
 			(animate && tabMenuPlacement && tabMenuPlacement !== placement

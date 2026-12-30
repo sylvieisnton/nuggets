@@ -8,7 +8,7 @@
 
 * {
 	scrollbar-width: thin;
-	scrollbar-color: var(--chrome-line) transparent;
+	scrollbar-color: color-mix(in srgb, var(--chrome-muted) 70%, transparent) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -22,7 +22,7 @@
 
 *::-webkit-scrollbar-thumb {
 	border-radius: 999px;
-	background: var(--chrome-line);
+	background: color-mix(in srgb, var(--chrome-muted) 70%, transparent);
 	border: 2px solid transparent;
 	background-clip: content-box;
 }
