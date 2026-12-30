@@ -1,7 +1,7 @@
 import type { ProxyTransport } from '@mercuryworkshop/proxy-transports';
 import type { ScramjetContext } from '@mercuryworkshop/scramjet';
 import type { Controller } from '@mercuryworkshop/scramjet-controller';
-import { currentWispServer } from '../wisp';
+import { rinOptions } from '../rin';
 
 let controller: Promise<Controller> | undefined;
 let runtime: Promise<void> | undefined;
@@ -33,20 +33,19 @@ async function initController(): Promise<Controller> {
 		throw error;
 	});
 
-	const [, registration, { default: LibcurlClient }] = await Promise.all([
+	const [, registration, { RinClient }, relay] = await Promise.all([
 		runtime,
 		navigator.serviceWorker.register('/proxy-sw.js', {
 			updateViaCache: 'none',
 		}),
-		import('@mercuryworkshop/libcurl-transport'),
+		import('@sylvieisnton/rin-transport'),
+		rinOptions(),
 	]);
 	if (!registration) throw new Error('Proxy service worker registration was blocked.');
 	const { active: serviceworker } = await navigator.serviceWorker.ready;
 	if (!serviceworker) throw new Error('Proxy service worker did not activate.');
 
-	const transport: ProxyTransport = new LibcurlClient({
-		wisp: currentWispServer(),
-	});
+	const transport: ProxyTransport = new RinClient(relay);
 	await transport.init();
 	const result = new $scramjetController.Controller({
 		serviceworker,
@@ -62,23 +61,6 @@ export function ensureController(): Promise<Controller> {
 		throw error;
 	});
 	return controller;
-}
-
-export async function applyWispServer(endpoint: string = currentWispServer()): Promise<string> {
-	const pending = controller;
-	if (!pending) return endpoint;
-	let owner: Controller;
-	try {
-		owner = await pending;
-	} catch (error) {
-		controller = undefined;
-		throw error;
-	}
-	const { default: LibcurlClient } = await import('@mercuryworkshop/libcurl-transport');
-	const transport: ProxyTransport = new LibcurlClient({ wisp: endpoint });
-	await transport.init();
-	owner.setTransport(transport);
-	return endpoint;
 }
 
 export async function proxiedUrl(target: string): Promise<string | undefined> {

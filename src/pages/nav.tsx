@@ -83,7 +83,11 @@ export function NavSection(props: NavSectionProps): JSX.Element {
 								}
 								aria-label={section.path || undefined}
 								title={section.path || undefined}
-								aria-current={props.active === section.id ? 'true' : undefined}
+								aria-current={
+									props.page === props.route && props.active === section.id
+										? 'true'
+										: undefined
+								}
 								onClick={() => props.onSelect(section.id)}
 							>
 								<span class="nuggets-page-nav-label">{section.label}</span>

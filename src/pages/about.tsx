@@ -10,8 +10,8 @@ type Actions = { open: (value: string) => void; newTab: (value: string) => void 
 const projects = [
 	['Scramjet', 'https://github.com/MercuryWorkshop/scramjet'],
 	['Proxy Transports', 'https://github.com/MercuryWorkshop/proxy-transports'],
-	['libcurl Transport', 'https://github.com/MercuryWorkshop/libcurl-transport'],
-	['FinalWisp', 'https://github.com/theogbob/finalwisp'],
+	['rin', 'https://github.com/sylvieisnton/rin'],
+	['libcurl.js', 'https://github.com/ading2210/libcurl.js'],
 	['Lucide', 'https://lucide.dev/'],
 ] as const;
 

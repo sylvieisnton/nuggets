@@ -1,7 +1,7 @@
 import { engineIcon, engines } from '../browser/address';
 import type { StartDialogController } from '../new-tab/start-dialog';
 import { icon } from '../shared/icons';
-import { setControlLabel } from '../shared/utils';
+import { escapeHtml, setControlLabel } from '../shared/utils';
 import { showPopup, type PopupEntry } from '../shared/popup-menu';
 import { storage } from '../shared/storage';
 import { $ } from './dom';
@@ -10,9 +10,8 @@ export function renderEngine() {
 	const name = storage.engine || 'Bing';
 	const engine = $('engine');
 	setControlLabel(engine, `Change search engine (${name})`);
-	engine.innerHTML = icon('search') + icon('down');
-	($('query') as HTMLInputElement).placeholder =
-		name === 'Bing' ? 'Search or enter URL' : `Search ${name} or enter a URL`;
+	engine.innerHTML = `<img src="${escapeHtml(engineIcon(name))}" alt="" draggable="false">` + icon('down');
+	($('query') as HTMLInputElement).placeholder = `Search ${name} or enter a URL`;
 }
 
 export function bindEnginePicker(dialogController: StartDialogController) {

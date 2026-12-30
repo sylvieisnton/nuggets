@@ -26,13 +26,10 @@ import {
 	orderedCards,
 } from '../pages/ui';
 import { preferenceEnabled, setPreference } from '../shared/preferences';
-import { applyWispServer } from '../proxy/index.ts';
-import { defaultWispServer } from '../proxy/wisp';
 import { storage, writeEntries } from '../shared/storage';
 import {
 	dataTools,
 	focusAction,
-	pendingWispServerChange,
 	resetStoredSettings,
 	settings,
 	type Actions,
@@ -40,15 +37,9 @@ import {
 	type Setting,
 } from './settings-page/data';
 import { ProxyCard, proxyMatchesQuery } from './settings-page/proxy';
-import {
-	ClearDataPrompt,
-	ResetPrompt,
-	confirmWispServerChange,
-	disposeWispPrompts,
-} from './settings-page/prompts';
+import { ClearDataPrompt, ResetPrompt } from './settings-page/prompts';
 import { routes } from '../pages/routes';
 
-export { pendingWispServerChange, wispEndpoint } from './settings-page/data';
 export { proxyKeywords, proxyMatchesQuery } from './settings-page/proxy';
 import { notify } from '../shared/utils';
 
@@ -99,7 +90,6 @@ function SettingsView(props: SettingsViewProps) {
 		actions.changed();
 		refresh();
 		focusAction(host, 'Reset settings');
-		void applyWispServer(defaultWispServer()).catch(() => {});
 	}
 
 	async function importFile(input: HTMLInputElement) {
@@ -121,28 +111,12 @@ function SettingsView(props: SettingsViewProps) {
 			setDataStatus(error instanceof Error ? error.message : 'Could not read the data file.');
 			return;
 		}
-		openDataImportPreview(host, data, async (selection) => {
+		openDataImportPreview(host, data, (selection) => {
 			const options: DataImportOptions = { ...selection };
-			const change = options.skipSections?.includes('settings')
-				? undefined
-				: pendingWispServerChange(data, options.mode);
-			if (change) {
-				const useIncoming = await confirmWispServerChange(
-					host,
-					change.current,
-					change.next,
-				);
-				if (!useIncoming) {
-					options.skipSettings = [...(options.skipSettings ?? []), 'wispServer'];
-				}
-			}
 			try {
 				applyDataImport(data, options);
 				reloadAdblock();
 				void updateAdblockLists();
-				if (change && !options.skipSettings?.includes('wispServer')) {
-					void applyWispServer().catch(() => {});
-				}
 				setDataStatus('');
 				notify('Data imported');
 				actions.changed();
@@ -295,6 +269,5 @@ export function renderSettings(
 	return () => {
 		for (const cleanup of cleanups.splice(0)) cleanup();
 		disposeDataImportPreviews(results);
-		disposeWispPrompts(results);
 	};
 }

@@ -57,7 +57,6 @@ export const dataSettingKeys = [
 	'cloakPanicCombo',
 	'cloakPanicUrl',
 	'leaveConfirm',
-	'wispServer',
 	'gameFavorites',
 	'gameRecent',
 	'gameCollections',

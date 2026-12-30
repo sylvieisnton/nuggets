@@ -15,7 +15,7 @@ import type {
 } from './index/types.ts';
 
 export type { NavigationKind } from './history.ts';
-export { applyWispServer, proxiedUrl, unproxiedUrl } from './index/controller.ts';
+export { proxiedUrl, unproxiedUrl } from './index/controller.ts';
 export type { ProxyFrameOptions } from './index/types.ts';
 
 export async function createProxyFrame({

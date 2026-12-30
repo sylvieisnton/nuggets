@@ -100,6 +100,7 @@
 
 .nuggets-page-games-card {
 	position: absolute;
+	contain: layout style paint;
 	flex-direction: column;
 	align-items: stretch;
 	justify-content: flex-start;

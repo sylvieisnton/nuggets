@@ -8,12 +8,6 @@ import {
 	normalizeFolder,
 	type Bookmark,
 } from '../library/bookmarks';
-import {
-	favoritesCategoryId,
-	gameCategories,
-	personalCategories,
-	recentCategoryId,
-} from '../games/categories';
 import { sectionId } from './ui';
 import { pageDefinition, routeKeys, type Route } from './routes';
 
@@ -78,16 +72,8 @@ function cardSections(route: Route): PageSection[] {
 	}));
 }
 
-export const pageSections: Partial<Record<Route, readonly PageSection[]>> = {
-	...Object.fromEntries(
-		routeKeys
-			.filter((route) => pageDefinition(route).cards)
-			.map((route) => [route, cardSections(route)]),
-	),
-	games: [
-		...gameCategories,
-		...Object.values(personalCategories).filter(
-			({ id }) => id === favoritesCategoryId || id === recentCategoryId,
-		),
-	].map(({ id, label }) => ({ id, label })),
-};
+export const pageSections: Partial<Record<Route, readonly PageSection[]>> = Object.fromEntries(
+	routeKeys
+		.filter((route) => pageDefinition(route).cards)
+		.map((route) => [route, cardSections(route)]),
+);

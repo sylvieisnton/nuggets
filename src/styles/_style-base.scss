@@ -6,6 +6,33 @@
 	transition-duration: 0.01ms !important;
 }
 
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--chrome-line) transparent;
+}
+
+*::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+	border-radius: 999px;
+	background: var(--chrome-line);
+	border: 2px solid transparent;
+	background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+	background: var(--chrome-muted);
+	border: 2px solid transparent;
+	background-clip: content-box;
+}
+
 :root {
 	--font: system-ui, sans-serif;
 	font-family: var(--font);

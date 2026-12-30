@@ -101,25 +101,6 @@
 	margin: 0;
 }
 
-.nuggets-page-proxy-wisp {
-	flex-wrap: wrap;
-	gap: var(--pad-field);
-	padding-block: var(--pad-field);
-
-	.nuggets-page-proxy-actions {
-		flex: 1 1 100%;
-	}
-
-	input[type='text'] {
-		flex: 1 1 260px;
-		@include data-text-input;
-	}
-
-	.nuggets-page-hint {
-		margin: 0;
-	}
-}
-
 .nuggets-page-blocked-hosts,
 .nuggets-page-custom-filters {
 	flex: 1 1 100%;

@@ -1,15 +1,57 @@
-import { rmSync } from 'node:fs';
-import { mkdtemp, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createServer, preview, type PreviewServer, type ViteDevServer } from 'vite';
-import { loopback, wispProxy } from './wisp.ts';
+import { prepareRin, rinPlugin, rinProxy } from './rin.ts';
+
+type Relay = Bun.Subprocess<'ignore', 'pipe', 'inherit'>;
+
+const startupTimeout = 5000;
+
+function listeningPort(output: ReadableStream<Uint8Array>): Promise<number> {
+	return new Promise((resolve, reject) => {
+		void (async () => {
+			const decoder = new TextDecoder();
+			let text = '';
+			let found = false;
+			const reader = output.getReader();
+			for (let read = await reader.read(); !read.done; read = await reader.read()) {
+				const chunk = read.value;
+				process.stdout.write(chunk);
+				if (found) continue;
+				text += decoder.decode(chunk, { stream: true });
+				const match = /^listening on \S+:(\d+)$/m.exec(text);
+				if (!match) continue;
+				found = true;
+				resolve(Number(match[1]));
+			}
+			reject(new Error('the relay closed its output without listening'));
+		})().catch(reject);
+	});
+}
+
+async function ready(
+	binary: string,
+	port: Promise<number>,
+	exited: Promise<string>,
+	stopping: () => boolean,
+): Promise<number | undefined> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<string>((resolve) => {
+		timer = setTimeout(() => resolve('did not start listening'), startupTimeout);
+	});
+	const result = await Promise.race([port, exited, timeout])
+		.catch(() => exited)
+		.finally(() => clearTimeout(timer));
+	if (stopping()) return;
+	if (typeof result === 'string') throw new Error(`${binary}: ${result}`);
+	return result;
+}
 
 async function serve() {
-	const directory = await mkdtemp(join(tmpdir(), 'nuggets-'));
-	const socketPath = join(directory, 'wisp.sock');
-	const binary = Bun.env.FINALWISP_BIN ?? 'finalwisp';
-	let child: Bun.Subprocess<'ignore', 'inherit', 'inherit'> | undefined;
+	const binary = Bun.env.RIN_SERVER_BIN ?? 'rin-server';
+	const mode = Bun.argv.includes('--preview') ? 'preview' : 'dev';
+	const directory =
+		Bun.env.NUGGETS_RIN_DIR ?? fileURLToPath(new URL(`../.cache/rin/${mode}`, import.meta.url));
+	let child: Relay | undefined;
 	let server: ViteDevServer | PreviewServer | undefined;
 	let stopping = false;
 	const stop = () => {
@@ -19,55 +61,30 @@ async function serve() {
 	};
 	const cleanExit = () => {
 		if (child?.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
-		rmSync(directory, { recursive: true, force: true });
 	};
 	const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
 	for (const signal of signals) process.on(signal, stop);
 	process.once('exit', cleanExit);
 
 	try {
-		const finalwisp = Bun.spawn(
-			[
-				binary,
-				'--host',
-				loopback,
-				'--port',
-				Bun.env.FINALWISP_PORT ?? '6001',
-				'--listen-unix',
-				socketPath,
-				'--unix-mode',
-				'600',
-				'--proxy-protocol',
-				'tcp',
-				'--proxy-protocol-from',
-				'192.0.2.1/32',
-				'--block-smtp',
-				'--drain-timeout',
-				'0',
-			],
-			{ stdin: 'ignore', stdout: 'inherit', stderr: 'inherit' },
-		);
-		child = finalwisp;
-		const exited = finalwisp.exited.then((code) => `exited (${finalwisp.signalCode ?? code})`);
+		const setup = await prepareRin(binary, directory);
+		if (stopping) return;
+		const relay: Relay = Bun.spawn([binary, 'run', setup.configFile], {
+			stdin: 'ignore',
+			stdout: 'pipe',
+			stderr: 'inherit',
+		});
+		child = relay;
+		const exited = relay.exited.then((code) => `exited (${relay.signalCode ?? code})`);
 
-		const deadline = Date.now() + 5000;
-		let socketReady = false;
-		while (Date.now() < deadline && !socketReady) {
-			const status = await Promise.race([exited, Bun.sleep(25)]);
-			if (stopping) return;
-			if (status) throw new Error(`${binary}: ${status}`);
-			const info = await stat(socketPath).catch((error) => {
-				if (error.code !== 'ENOENT') throw error;
-			});
-			socketReady = info?.isSocket() ?? false;
-		}
-		if (!socketReady) throw new Error(`${binary} did not create its Wisp socket`);
-
-		const proxy = wispProxy(socketPath);
-		if (Bun.argv.includes('--preview')) {
-			server = await preview({ preview: { proxy } });
+		const port = await ready(binary, listeningPort(relay.stdout), exited, () => stopping);
+		if (port === undefined) return;
+		const plugins = [rinPlugin(setup.credentials)];
+		const proxy = rinProxy(port, setup.certificate);
+		if (mode === 'preview') {
+			server = await preview({ plugins, preview: { proxy } });
 		} else {
-			server = await createServer({ server: { proxy } });
+			server = await createServer({ plugins, server: { proxy } });
 			await server.listen();
 		}
 		server.printUrls();
@@ -76,7 +93,6 @@ async function serve() {
 	} finally {
 		stop();
 		await child?.exited;
-		await rm(directory, { recursive: true, force: true });
 		await server?.close();
 		process.off('exit', cleanExit);
 		for (const signal of signals) process.off(signal, stop);

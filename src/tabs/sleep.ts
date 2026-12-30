@@ -4,23 +4,30 @@ export const tabSleepTimeKey = 'tabSleepTime';
 
 export const tabSleepPinnedKey = 'tabSleepPinned';
 
-export const tabSleepChoices = ['Off', '5 minutes', '15 minutes', '60 minutes'] as const;
-export const tabSleepDefaultChoice: (typeof tabSleepChoices)[number] = '15 minutes';
+export const tabSleepChoices = [
+	'Off',
+	'5 minutes',
+	'15 minutes',
+	'30 minutes',
+	'60 minutes',
+] as const;
+export const tabSleepDefaultChoice: (typeof tabSleepChoices)[number] = '30 minutes';
 export const tabSleepPinnedChoices = ['Off', 'On'] as const;
 
-type TabSleepMinutes = 0 | 5 | 15 | 60;
+type TabSleepMinutes = 0 | 5 | 15 | 30 | 60;
 
 export function parseTabSleepMinutes(value: string | undefined): TabSleepMinutes {
 	const text = (value ?? '').trim().toLowerCase();
-	if (!text) return 15;
+	if (!text) return 30;
 	if (text === 'off' || text === 'never') return 0;
 	const match = /^(\d+)/.exec(text);
 	const minutes = match ? Number(match[1]) : Number.NaN;
 	if (minutes === 0) return 0;
 	if (minutes === 5) return 5;
 	if (minutes === 15) return 15;
+	if (minutes === 30) return 30;
 	if (minutes === 60) return 60;
-	return 15;
+	return 30;
 }
 
 export function tabSleepMinutes(): TabSleepMinutes {

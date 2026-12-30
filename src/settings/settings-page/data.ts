@@ -12,13 +12,6 @@ import {
 	tabSleepPinnedKey,
 	tabSleepTimeKey,
 } from '../../tabs/sleep';
-import {
-	currentWispServer,
-	defaultWispServer,
-	normalizeWispServer,
-	wispServerKey,
-} from '../../proxy/wisp';
-import type { DataImportMode, NuggetsData } from '../data-transfer';
 import { dataSettingKeys, type DataSettingKey } from '../data-transfer/model';
 import { routes } from '../../pages/routes';
 
@@ -91,30 +84,6 @@ export function resetStoredSettings() {
 	for (const key of dataSettingKeys) if (!keptOnReset.has(key)) delete storage[key];
 	for (const key of resetOnlyKeys) delete storage[key];
 	for (const key of Object.keys(storage)) if (key.startsWith('flag:')) delete storage[key];
-}
-
-export function wispEndpoint(locationValue?: Pick<Location, 'href'>): string {
-	return locationValue ? defaultWispServer(locationValue) : currentWispServer();
-}
-
-function importedWispEndpoint(raw: string): string {
-	try {
-		return normalizeWispServer(raw);
-	} catch {
-		return defaultWispServer();
-	}
-}
-
-export function pendingWispServerChange(
-	data: Pick<NuggetsData, 'settings'>,
-	mode: DataImportMode = 'replace',
-): { current: string; next: string } | undefined {
-	const raw = data.settings?.wispServer;
-	if (typeof raw !== 'string') return undefined;
-	if (mode === 'merge' && storage[wispServerKey] !== undefined) return undefined;
-	const current = currentWispServer();
-	const next = importedWispEndpoint(raw);
-	return next === current ? undefined : { current, next };
 }
 
 type DataTool = {

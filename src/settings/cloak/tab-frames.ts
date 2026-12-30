@@ -47,34 +47,17 @@ function attachIframe(iframe: HTMLIFrameElement | HTMLFrameElement): void {
 	} catch {}
 }
 
-function scanFrameNodes(nodes: Iterable<Node>): void {
-	for (const node of nodes) {
-		if (node.nodeType !== 1) continue;
-		const element = node as Element;
-		if (element.tagName === 'IFRAME' || element.tagName === 'FRAME') {
-			attachIframe(element as HTMLIFrameElement);
-		}
-		let children: Element[] = [];
-		try {
-			children = Array.from(element.querySelectorAll('iframe, frame'));
-		} catch {}
-		for (const frame of children) attachIframe(frame as HTMLIFrameElement);
-	}
-}
-
 function observeFrameDocument(doc: Document): void {
 	if (observedFrameDocuments.has(doc)) return;
 	observedFrameDocuments.add(doc);
+	const collections = [doc.getElementsByTagName('iframe'), doc.getElementsByTagName('frame')];
+	const scan = () => {
+		for (const collection of collections) {
+			for (const frame of collection) attachIframe(frame as HTMLIFrameElement);
+		}
+	};
+	scan();
 	try {
-		scanFrameNodes(Array.from(doc.querySelectorAll('iframe, frame')));
-	} catch {}
-	if (typeof MutationObserver === 'undefined') return;
-	const root = doc.documentElement ?? doc;
-	if (!root) return;
-	try {
-		const observer = new MutationObserver((mutations) => {
-			for (const mutation of mutations) scanFrameNodes(mutation.addedNodes);
-		});
-		observer.observe(root, { childList: true, subtree: true });
+		doc.addEventListener('load', scan, true);
 	} catch {}
 }

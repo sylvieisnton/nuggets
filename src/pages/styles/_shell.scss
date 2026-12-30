@@ -55,7 +55,7 @@
 .nuggets-page-sidebar {
 	min-width: 0;
 	overflow: auto;
-	padding: clamp(10px, 2cqi, var(--pad-dialog));
+	padding: var(--page-padding) clamp(10px, 2cqi, var(--pad-dialog));
 	background: color-mix(in srgb, var(--chrome-strip) 78%, transparent);
 	border-inline-end: 1px solid var(--op-line);
 }
@@ -108,11 +108,6 @@
 
 	&:hover {
 		background: var(--chrome-hover);
-	}
-
-	&:has(> .nuggets-page-nav-item[aria-current='page']),
-	&:has(> .nuggets-page-nav-item[aria-current='page']):hover {
-		background: var(--op-raised);
 	}
 }
 
@@ -232,11 +227,10 @@
 
 	&[aria-current='true'] {
 		color: var(--op-accent);
-		background: var(--op-raised);
 		font-weight: 600;
 
 		&:hover {
-			background: var(--op-raised);
+			background: var(--chrome-hover);
 		}
 
 		&::before {

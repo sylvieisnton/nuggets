@@ -41,6 +41,7 @@ const [darkIcons, setDarkIcons] = createSignal<Record<string, boolean>>({});
 let suppressShortcutClick = false;
 
 const requestedIcons = new Map<string, string>();
+let renderedTiles: string | undefined;
 
 function applyIcon(url: string, source: string): void {
 	if (!url || requestedIcons.get(url) === source) return;
@@ -70,8 +71,19 @@ export function refreshShortcuts(): void {
 			save('shortcuts', next);
 		} catch {}
 	}
-	setPages(next.map((entry) => ({ ...entry })));
+	const reusable = renderedTiles === storage.tiles;
+	renderedTiles = storage.tiles;
+	setPages((current) => {
+		const unused = reusable ? [...current] : [];
+		return next.map((entry) => {
+			const match = unused.findIndex(
+				(item) => item.url === entry.url && item.title === entry.title,
+			);
+			return match < 0 ? { ...entry } : unused.splice(match, 1)[0];
+		});
+	});
 	flush();
+	refreshShortcutIcons();
 }
 
 export function focusShortcut(index: number): void {
@@ -131,8 +143,9 @@ export function refreshShortcutIcons(): void {
 	}
 }
 
-function attachShortcutDrag(wrap: HTMLElement, index: number, count: number): void {
+function attachShortcutDrag(wrap: HTMLElement, props: ShortcutTileProps): void {
 	wrap.addEventListener('pointerdown', (event) => {
+		const { index, count } = props;
 		if (event.button !== 0 || event.pointerType === 'touch') return;
 		if (event.target instanceof Element && event.target.closest('.edit')) return;
 		const startX = event.clientX;
@@ -223,7 +236,7 @@ function ShortcutTile(props: ShortcutTileProps): JSX.Element {
 				if (tile.isConnected) applyIcon(url, source);
 			});
 		}
-		attachShortcutDrag(wrap, props.index, props.count);
+		attachShortcutDrag(wrap, props);
 	});
 
 	const launch = () => {

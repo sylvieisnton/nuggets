@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 import { gateCookieHeader, hasGateCookie, shouldGate, stripClientScripts } from './gate.ts';
 
 const documentDestinations: ReadonlySet<string> = new Set(['', 'document', 'iframe', 'frame']);
-const internalPrefixes = ['/@', '/~/', '/wisp', '/node_modules/', '/src/'];
+const internalPrefixes = ['/@', '/~/', '/rin/', '/node_modules/', '/src/'];
 
 export function isPageRequest(
 	request: Pick<IncomingMessage, 'method' | 'url' | 'headers'>,

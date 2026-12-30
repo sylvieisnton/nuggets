@@ -28,7 +28,7 @@ const DEV_EXCLUDED_PREFIXES: readonly string[] = __DEV__
 	? ['/@vite/', '/@fs/', '/@id/', '/@react-refresh', '/node_modules/', '/src/']
 	: [];
 export const SHELL_EXCLUDED_PREFIXES: readonly string[] = [
-	'/wisp/',
+	'/rin/',
 	PROXY_PREFIX,
 	'/scramjet/',
 	'/controller/',
