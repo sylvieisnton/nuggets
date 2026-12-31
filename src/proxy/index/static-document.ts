@@ -17,7 +17,8 @@ const omitted = new Set(
 	),
 );
 const maxPageSize = 4 * 1024 * 1024;
-const policy = "default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+const policy =
+	"default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
 
 let client: Promise<RinClient> | undefined;
 
