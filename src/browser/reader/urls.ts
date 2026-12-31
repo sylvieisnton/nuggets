@@ -21,7 +21,9 @@ export function normalizeOrigin(value: string | undefined): string | undefined {
 	}
 }
 
-const proxiedPathPattern = /^\/~\/sj\/[^/]+\/[^/]+\/(.+)$/;
+import { proxyTargetPattern } from '../../shared/routes.ts';
+
+const proxiedPathPattern = proxyTargetPattern();
 
 function proxiedTarget(href: string, base: string): string | undefined {
 	let url: URL;

@@ -1,4 +1,5 @@
 import { render, type JSX } from '@solidjs/web';
+import { bundledAsset } from '../shared/bundled-asset';
 
 function Header(): JSX.Element {
 	return (
@@ -80,7 +81,7 @@ function StartPage(): JSX.Element {
 		<section id="start">
 			<div class="center">
 				<h1>
-					<img src="/nuggets.png" alt="" />
+					<img src={bundledAsset('/nuggets.png')} alt="" />
 					Nuggets
 				</h1>
 				<form id="search">

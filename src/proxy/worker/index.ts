@@ -9,9 +9,27 @@ declare const self: ServiceWorkerGlobalScope & {
 	};
 };
 
-importScripts('/controller/controller.sw.js');
+import { routePath } from '../../shared/routes.ts';
+
+if (!__PROXY_SCRIPTS__) importScripts(routePath('/controller/controller.sw.js'));
 
 self.addEventListener('fetch', (event) => {
+	const url = new URL(event.request.url);
+	if (
+		__PROXY_SCRIPTS__ &&
+		event.request.method === 'GET' &&
+		url.origin === self.location.origin
+	) {
+		const source = Object.hasOwn(__PROXY_SCRIPTS__, url.pathname)
+			? __PROXY_SCRIPTS__[url.pathname]
+			: undefined;
+		if (source) {
+			event.respondWith(
+				new Response(source, { headers: { 'content-type': 'text/javascript' } }),
+			);
+			return;
+		}
+	}
 	if (isProxyRequest(event.request) && self.$scramjetController.shouldRoute(event)) {
 		event.respondWith(
 			(async () => {

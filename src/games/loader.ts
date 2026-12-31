@@ -1,5 +1,6 @@
 import { proxiedUrl } from '../proxy';
 import { storage } from '../shared/storage';
+import { startCatalogWorker } from './catalog-worker';
 import { catalogUrls, sourceRegistry } from './importers';
 import { type CompactGame, type ImportResult, type ImportedSource } from './types';
 import { isHttpUrl, isRecord } from '../shared/utils';
@@ -131,7 +132,7 @@ async function catalogFallbacks(
 
 function requestImports(sources: readonly ImportedSource[]): Promise<ImportResult<CompactGame>> {
 	return new Promise((resolve, reject) => {
-		const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+		const worker = startCatalogWorker();
 		let failed = false;
 		function fail(error: unknown) {
 			failed = true;

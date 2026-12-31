@@ -5,14 +5,43 @@ import { Agent } from 'node:https';
 import { join } from 'node:path';
 import type { Plugin, ProxyOptions } from 'vite';
 import { isAllowedHost, isAllowedOrigin, loopback, sharedHost } from './origin.ts';
+import { routeMap } from './route-map.ts';
 
-export const rinPath = '/rin/';
-export const rinConfigPath = `${rinPath}config`;
+export const rinPath = routeMap.relay;
+export const rinConfigPath = routeMap.relayConfig;
 
 const relayName = 'localhost';
 const tokenLifetimeSeconds = 30 * 24 * 60 * 60;
 const tokenReissueMs = 24 * 60 * 60 * 1000;
 const allowedDestinations = ['tcp/*:1-24', 'tcp/*:26-464', 'tcp/*:466-586', 'tcp/*:588-65535'];
+
+function staticOrigins(value = Bun.env.NUGGETS_STATIC_ORIGINS ?? ''): ReadonlySet<string> {
+	return new Set(
+		value
+			.split(',')
+			.map((entry) => entry.trim())
+			.filter(Boolean)
+			.map((entry) => {
+				const url = new URL(entry);
+				const local =
+					url.protocol === 'http:' &&
+					['localhost', loopback, '[::1]'].includes(url.hostname);
+				if ((!local && url.protocol !== 'https:') || url.origin !== entry) {
+					throw new Error(`Invalid static application origin: ${entry}`);
+				}
+				return url.origin;
+			}),
+	);
+}
+
+function allowedStaticOrigin(
+	request: IncomingMessage,
+	shared: string | undefined,
+	origins: ReadonlySet<string>,
+): string | undefined {
+	const { origin } = request.headers;
+	if (origin && origins.has(origin) && isAllowedHost(request, shared)) return origin;
+}
 
 export interface RinCredentials {
 	readonly identityKey: string;
@@ -115,10 +144,18 @@ export async function prepareRin(binary: string, directory: string): Promise<Rin
 			server_name: relayName,
 			certificate_file: 'tls.crt',
 			private_key_file: 'tls.key',
+			shaping: {
+				padding: 'bounded',
+				timing: 'none',
+				quantum: 512,
+				cover_interval_ms: 20_000,
+				max_cover_rate: 256,
+				cover_budget: 1024 * 1024,
+			},
 			discovery: {
 				lifetime_seconds: 24 * 60 * 60,
 				state_file: 'discovery.state',
-				endpoints: { websocket: `wss://${relayName}/rin` },
+				endpoints: { websocket: `wss://${relayName}/socket` },
 				profiles: [{ id: 1, path: rinPath, subprotocol: 'binary' }],
 			},
 		}),
@@ -172,6 +209,7 @@ export function rinProxy(
 	port: number,
 	certificate: string,
 	shared = sharedHost,
+	origins = staticOrigins(),
 ): Record<string, ProxyOptions> {
 	const agent = new Agent({ ALPNProtocols: ['http/1.1'] });
 	return {
@@ -183,12 +221,19 @@ export function rinProxy(
 			configure: (proxy) => {
 				proxy.on('proxyReqWs', (request) => request.removeHeader('origin'));
 			},
-			bypass: (req, res) => (res || !isAllowedOrigin(req, shared) ? false : undefined),
+			bypass: (req, res) =>
+				res || (!isAllowedOrigin(req, shared) && !allowedStaticOrigin(req, shared, origins))
+					? false
+					: undefined,
 		},
 	};
 }
 
-export function rinConfigMiddleware(credentials: CredentialSource, shared = sharedHost) {
+export function rinConfigMiddleware(
+	credentials: CredentialSource,
+	shared = sharedHost,
+	origins = staticOrigins(),
+) {
 	return (
 		request: IncomingMessage,
 		response: ServerResponse,
@@ -198,16 +243,25 @@ export function rinConfigMiddleware(credentials: CredentialSource, shared = shar
 			next();
 			return;
 		}
-		const site = request.headers['sec-fetch-site'];
-		if (!isAllowedHost(request, shared) || (site !== undefined && site !== 'same-origin')) {
-			response.statusCode = 403;
-			response.end();
+		const origin = allowedStaticOrigin(request, shared, origins);
+		const sameOrigin =
+			request.headers['sec-fetch-site'] === 'same-origin' &&
+			(request.headers.origin === undefined || isAllowedOrigin(request, shared));
+		if (
+			request.method !== 'GET' ||
+			!isAllowedHost(request, shared) ||
+			(!origin && !sameOrigin)
+		) {
+			next();
 			return;
 		}
+		response.removeHeader('access-control-allow-origin');
+		response.setHeader('vary', 'Origin, Sec-Fetch-Site');
+		response.setHeader('cache-control', 'no-store');
 		void credentials().then((issued) => {
 			response.setHeader('content-type', 'application/json');
-			response.setHeader('cache-control', 'no-store');
-			response.setHeader('cross-origin-resource-policy', 'same-origin');
+			if (origin) response.setHeader('access-control-allow-origin', origin);
+			else response.setHeader('cross-origin-resource-policy', 'same-origin');
 			response.end(JSON.stringify(issued));
 		}, next);
 	};

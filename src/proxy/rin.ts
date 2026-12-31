@@ -1,7 +1,10 @@
 import type { RinOptions } from '@sylvieisnton/rin-transport';
+import { routes } from '../shared/routes';
 
 export function rinRelayUrl(): string {
-	const url = new URL('/rin/', location.href);
+	const relay = typeof __NUGGETS_RELAY_URL__ === 'undefined' ? '' : __NUGGETS_RELAY_URL__;
+	const url = new URL(relay || routes().relay, location.href);
+	if (url.protocol === 'ws:' || url.protocol === 'wss:') return url.href;
 	url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
 	return url.href;
 }
@@ -9,7 +12,18 @@ export function rinRelayUrl(): string {
 let options: Promise<RinOptions> | undefined;
 
 async function loadOptions(): Promise<RinOptions> {
-	const response = await fetch('/rin/config', { cache: 'no-store' });
+	const url = new URL(routes().relayConfig, location.href);
+	if (typeof __NUGGETS_RELAY_URL__ !== 'undefined' && __NUGGETS_RELAY_URL__) {
+		const relay = new URL(__NUGGETS_RELAY_URL__);
+		relay.protocol = relay.protocol === 'wss:' ? 'https:' : relay.protocol;
+		url.protocol = relay.protocol;
+		url.host = relay.host;
+		url.pathname = `${relay.pathname}${routes().relayConfig.slice(routes().relay.length)}`;
+	}
+	const response = await fetch(url, {
+		cache: 'no-store',
+		credentials: 'omit',
+	});
 	if (!response.ok) throw new Error(`The proxy relay is not available (${response.status}).`);
 	const credentials = (await response.json()) as Omit<RinOptions, 'url'>;
 	return { ...credentials, url: rinRelayUrl() };

@@ -3,8 +3,12 @@ import type { JSX } from '@solidjs/web';
 import { Card, FieldCopy, FieldRow } from '../../pages/ui';
 import { checkRinRelay, rinRelayUrl } from '../../proxy/rin';
 import { routes } from '../../pages/routes';
+import { routes as relayRoutes } from '../../shared/routes';
 
 function serviceWorkerState(): string {
+	if (typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__) {
+		return 'Not used by the single-file build';
+	}
 	if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
 		return 'Not available in this browser';
 	}
@@ -52,7 +56,7 @@ function ProxyConnectionRow(): JSX.Element {
 
 export function ProxyCard(): JSX.Element {
 	const origin = typeof location === 'undefined' ? '' : location.origin;
-	const relay = typeof location === 'undefined' ? '/rin/' : rinRelayUrl();
+	const relay = typeof location === 'undefined' ? relayRoutes().relay : rinRelayUrl();
 	return (
 		<Card title={routes.settings.cards.proxy}>
 			<FieldRow tag="div" label="Current origin" value={origin} />

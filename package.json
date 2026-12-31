@@ -10,11 +10,15 @@
 	"scripts": {
 		"dev": "bun server/start.ts",
 		"build": "vite build",
-		"preview": "bun server/start.ts --preview",
+		"build:static": "vite build --mode static-sw",
+		"build:single": "vite build --mode static-single",
+		"build:server": "bun server/build-server.ts",
+		"routes": "bun -e \"import { routeMap } from './server/route-map.ts'; console.log(JSON.stringify(routeMap, null, 2))\"",
+		"preview": "bun run build:server && bun dist-server/start.js --preview",
 		"start": "bun run preview",
 		"typecheck": "tsc --noEmit && tsc -p src/proxy/worker",
 		"test": "bun test",
-		"format:check": "prettier --check package.json tsconfig.json vite.config.ts server src index.html"
+		"format:check": "prettier --check package.json tsconfig.json vite.config.ts server src tests index.html README.md"
 	},
 	"dependencies": {
 		"@fontsource-variable/inter": "^5.3.2",
@@ -24,6 +28,7 @@
 		"@solidjs/web": "^2.0.6",
 		"@sylvieisnton/rin-transport": "0.1.0",
 		"lucide": "^1.94.0",
+		"merp-obfuscator": "^0.1.1",
 		"solid-js": "^2.0.6"
 	},
 	"devDependencies": {

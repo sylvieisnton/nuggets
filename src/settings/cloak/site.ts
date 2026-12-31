@@ -1,4 +1,5 @@
 import { proxiedUrl, unproxiedUrl } from '../../proxy';
+import { routes } from '../../shared/routes';
 import {
 	decodeImageDataUrl,
 	isImageDataUrl,
@@ -29,7 +30,11 @@ export type SiteDisguise = {
 function isProxyPageUrl(value: string): boolean {
 	if (typeof location === 'undefined') return false;
 	const url = URL.parse(value);
-	return url !== null && url.origin === location.origin && url.pathname.startsWith('/~/');
+	return (
+		url !== null &&
+		url.origin === location.origin &&
+		url.pathname.startsWith(routes().proxyPrefix)
+	);
 }
 
 function linkedIconCandidates(document: Document, pageUrl: string): string[] {

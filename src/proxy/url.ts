@@ -6,10 +6,12 @@ export function navigationUrl(input: string): string {
 	return url.href;
 }
 
+import { proxyTargetPattern } from '../shared/routes.ts';
+
 export function unproxiedUrl(input: string): string {
 	try {
 		const url = new URL(input);
-		const match = /^\/~\/sj\/[^/]+\/[^/]+\/(.+)$/.exec(url.pathname);
+		const match = proxyTargetPattern().exec(url.pathname);
 		if (!match) return input;
 		const target = decodeURIComponent(match[1]);
 		return /^https?:\/\//i.test(target) ? target : input;

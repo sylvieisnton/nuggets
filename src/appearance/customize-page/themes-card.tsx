@@ -1,6 +1,7 @@
 import { For } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Button, Card, Glyph } from '../../pages/ui';
+import { bundledAsset } from '../../shared/bundled-asset';
 import { ThemeGallery } from '../theme-gallery-view';
 import { ThemeModeControl } from '../theme-mode-control';
 import { wallpaperControls } from '../wallpaper';
@@ -89,7 +90,7 @@ export function ThemesCard(props: ThemesCardProps): JSX.Element {
 			>
 				<div class="nuggets-page-preview-center">
 					<div class="nuggets-page-preview-brand">
-						<img src="/nuggets.png" alt="" />
+						<img src={bundledAsset('/nuggets.png')} alt="" />
 						Nuggets
 					</div>
 					<div class="nuggets-page-preview-search">

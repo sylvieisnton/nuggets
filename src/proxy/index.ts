@@ -4,6 +4,7 @@ import { ensureController } from './index/controller.ts';
 import { registerFetchHooks, topLevelNativeUrl } from './index/frame-fetch.ts';
 import { registerPageSession, type FrameSessionState } from './index/frame-session.ts';
 import { fragmentOf } from './index/navigation.ts';
+import { createDocumentFrame } from './index/static-document.ts';
 import { navigationUrl } from './url.ts';
 import type {
 	ChangeListener,
@@ -23,6 +24,9 @@ export async function createProxyFrame({
 	onFrame,
 	isPrivate = () => true,
 }: ProxyFrameOptions = {}): Promise<ProxyFrame> {
+	if (typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__) {
+		return createDocumentFrame({ onNewTab, onFrame });
+	}
 	const owner = await ensureController();
 	const frame = owner.createFrame();
 	const { element } = frame;

@@ -1,8 +1,9 @@
+import { proxyTargetPattern } from '../../shared/routes.ts';
 import { NAVIGATION_DESTINATIONS, PROXY_PREFIX } from './constants.ts';
 
 declare const self: ServiceWorkerGlobalScope;
 
-const PROXY_PATH = /^\/~\/sj\/[^/]+\/[^/]+\/(.+)$/;
+const PROXY_PATH = proxyTargetPattern();
 
 export function isProxyRequest(request: Request): boolean {
 	return new URL(request.url).pathname.startsWith(PROXY_PREFIX);
@@ -22,8 +23,8 @@ export function unproxiedUrl(input: string): string {
 
 function proxyFramePrefix(input: string): string {
 	try {
-		const match = /^\/~\/sj\/[^/]+\/[^/]+\//.exec(new URL(input).pathname);
-		return match ? match[0] : '';
+		const match = /^(.*\/[^/]+\/[^/]+\/)/.exec(new URL(input).pathname);
+		return match && new URL(input).pathname.startsWith(PROXY_PREFIX) ? (match[1] ?? '') : '';
 	} catch {
 		return '';
 	}

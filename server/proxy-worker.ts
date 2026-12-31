@@ -3,6 +3,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, type Plugin } from 'vite';
+import { obfuscateCode } from './obfuscation.ts';
+import { routeFile, routeMap, routePath } from './route-map.ts';
 
 const WORKER_FILE = 'proxy-sw.js';
 const entry = fileURLToPath(new URL('../src/proxy/worker/index.ts', import.meta.url));
@@ -11,6 +13,7 @@ export interface ProxyWorkerOptions {
 	readonly dev: boolean;
 	readonly assets: readonly string[];
 	readonly version: string;
+	readonly scripts?: Readonly<Record<string, string>>;
 }
 
 export async function buildProxyWorker(options: ProxyWorkerOptions): Promise<string> {
@@ -23,6 +26,8 @@ export async function buildProxyWorker(options: ProxyWorkerOptions): Promise<str
 			__DEV__: JSON.stringify(options.dev),
 			__SHELL_ASSETS__: JSON.stringify(options.assets),
 			__SHELL_VERSION__: JSON.stringify(options.version),
+			__PROXY_SCRIPTS__: JSON.stringify(options.scripts ?? null),
+			__NUGGETS_ROUTES__: JSON.stringify(routeMap),
 		},
 		build: {
 			write: false,
@@ -38,7 +43,7 @@ export async function buildProxyWorker(options: ProxyWorkerOptions): Promise<str
 	if (!bundle || !('output' in bundle) || bundle.output.length !== 1) {
 		throw new Error('The proxy service worker must build into a single file.');
 	}
-	return bundle.output[0].code;
+	return obfuscateCode(bundle.output[0].code, WORKER_FILE);
 }
 
 export function shellVersion(files: ReadonlyMap<string, string | Uint8Array>): string {
@@ -50,13 +55,13 @@ export function shellVersion(files: ReadonlyMap<string, string | Uint8Array>): s
 	return hash.digest('hex').slice(0, 12);
 }
 
-async function readPublicFiles(directory: string): Promise<Map<string, Uint8Array>> {
+export async function readPublicFiles(directory: string): Promise<Map<string, Uint8Array>> {
 	const files = new Map<string, Uint8Array>();
 	if (!directory) return files;
 	for (const item of await readdir(directory, { recursive: true, withFileTypes: true })) {
 		if (!item.isFile()) continue;
 		const path = join(item.parentPath, item.name);
-		files.set(relative(directory, path), await readFile(path));
+		files.set(relative(directory, path).replaceAll('\\', '/'), await readFile(path));
 	}
 	return files;
 }
@@ -70,7 +75,7 @@ export function proxyWorker(): Plugin {
 		},
 		configureServer(server) {
 			server.middlewares.use((request, response, next) => {
-				if (request.url?.split('?')[0] !== `/${WORKER_FILE}`) {
+				if (request.url?.split('?')[0] !== routePath(`/${WORKER_FILE}`)) {
 					next();
 					return;
 				}
@@ -95,8 +100,9 @@ export function proxyWorker(): Plugin {
 				for (const [name, output] of Object.entries(bundle)) {
 					files.set(name, output.type === 'chunk' ? output.code : output.source);
 				}
+				const assetPrefix = routeMap.assetPrefix.replace(/^\//, '');
 				const assets = Object.keys(bundle)
-					.filter((file) => file.startsWith('assets/'))
+					.filter((file) => file.startsWith(assetPrefix))
 					.map((file) => `/${file}`)
 					.sort();
 				const source = await buildProxyWorker({
@@ -104,7 +110,11 @@ export function proxyWorker(): Plugin {
 					assets,
 					version: shellVersion(files),
 				});
-				this.emitFile({ type: 'asset', fileName: WORKER_FILE, source });
+				this.emitFile({
+					type: 'asset',
+					fileName: routeFile(`/${WORKER_FILE}`),
+					source,
+				});
 			},
 		},
 	};

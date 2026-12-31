@@ -1,7 +1,9 @@
 import type { ProxyTransport } from '@mercuryworkshop/proxy-transports';
 import type { ScramjetContext } from '@mercuryworkshop/scramjet';
 import type { Controller } from '@mercuryworkshop/scramjet-controller';
+import { routePath, routes } from '../../shared/routes';
 import { rinOptions } from '../rin';
+import { controllerApi, wasmPath } from './static-runtime';
 
 let controller: Promise<Controller> | undefined;
 let runtime: Promise<void> | undefined;
@@ -21,21 +23,16 @@ function loadScript(path: string): Promise<void> {
 }
 
 async function initController(): Promise<Controller> {
+	const compact = typeof __NUGGETS_STATIC__ !== 'undefined' && __NUGGETS_STATIC__;
+	if (typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__) {
+		throw new Error('This build does not store website cookies.');
+	}
 	if (!navigator.serviceWorker) {
 		throw new Error('The proxy requires a browser with service workers enabled.');
 	}
 
-	runtime ??= (async () => {
-		if (typeof $scramjet === 'undefined') await loadScript('/scramjet/scramjet.js');
-		await loadScript('/controller/controller.api.js');
-	})().catch((error: unknown) => {
-		runtime = undefined;
-		throw error;
-	});
-
-	const [, registration, { RinClient }, relay] = await Promise.all([
-		runtime,
-		navigator.serviceWorker.register('/proxy-sw.js', {
+	const [registration, { RinClient }, relay] = await Promise.all([
+		navigator.serviceWorker.register(routePath('/proxy-sw.js'), {
 			updateViaCache: 'none',
 		}),
 		import('@sylvieisnton/rin-transport'),
@@ -44,12 +41,37 @@ async function initController(): Promise<Controller> {
 	if (!registration) throw new Error('Proxy service worker registration was blocked.');
 	const { active: serviceworker } = await navigator.serviceWorker.ready;
 	if (!serviceworker) throw new Error('Proxy service worker did not activate.');
+	if (compact && !(await waitForWorkerControl())) {
+		throw new Error('The proxy service worker did not take control. Reload and try again.');
+	}
+	runtime ??= (async () => {
+		if (typeof $scramjet === 'undefined') await loadScript(routePath('/scramjet/scramjet.js'));
+		await loadScript(compact ? controllerApi : routePath('/controller/controller.api.js'));
+	})().catch((error: unknown) => {
+		runtime = undefined;
+		throw error;
+	});
+	await runtime;
 
 	const transport: ProxyTransport = new RinClient(relay);
 	await transport.init();
+	const routeMap = routes();
 	const result = new $scramjetController.Controller({
 		serviceworker,
 		transport,
+		config: compact
+			? {
+					wasmPath,
+					prefix: routeMap.proxyPrefix,
+					scramjetPath: routePath('/scramjet/scramjet.js'),
+					injectPath: routePath('/controller/controller.inject.js'),
+				}
+			: {
+					prefix: routeMap.proxyPrefix,
+					scramjetPath: routePath('/scramjet/scramjet.js'),
+					injectPath: routePath('/controller/controller.inject.js'),
+					wasmPath: routePath('/scramjet/scramjet.wasm'),
+				},
 	});
 	await result.wait();
 	return result;
@@ -63,24 +85,28 @@ export function ensureController(): Promise<Controller> {
 	return controller;
 }
 
+async function waitForWorkerControl(): Promise<boolean> {
+	const workers = navigator.serviceWorker;
+	if (workers.controller) return true;
+	return new Promise((resolve) => {
+		const finish = () => {
+			clearTimeout(timer);
+			workers.removeEventListener('controllerchange', finish);
+			resolve(!!workers.controller);
+		};
+		const timer = setTimeout(finish, 2000);
+		workers.addEventListener('controllerchange', finish);
+	});
+}
+
 export async function proxiedUrl(target: string): Promise<string | undefined> {
-	if (!navigator.serviceWorker) return;
+	if (
+		(typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__) ||
+		!navigator.serviceWorker
+	)
+		return;
 	const owner = await ensureController();
-	await navigator.serviceWorker.ready;
-	if (!navigator.serviceWorker.controller) {
-		await new Promise<void>((resolve) => {
-			const timer = setTimeout(resolve, 2000);
-			navigator.serviceWorker.addEventListener(
-				'controllerchange',
-				() => {
-					clearTimeout(timer);
-					resolve();
-				},
-				{ once: true },
-			);
-		});
-	}
-	if (!navigator.serviceWorker.controller) return;
+	if (!(await waitForWorkerControl())) return;
 	iconContext ??= (async () => {
 		const frame = owner.createFrame();
 		return frame.context;

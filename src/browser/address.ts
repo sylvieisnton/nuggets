@@ -1,4 +1,5 @@
 import { internalRoute, internalUrl, isInternalUrl } from '../pages/routes';
+import { bundledAsset } from '../shared/bundled-asset';
 import { storage } from '../shared/storage';
 
 export const customEnginesKey = 'customEngines';
@@ -8,14 +9,26 @@ export const maxEngineNameLength = 24;
 type CustomEngine = { name: string; template: string };
 
 const builtInDescriptors = [
-	{ name: 'Bing', template: 'https://www.bing.com/search?q=%s', icon: '/engines/bing.png' },
-	{ name: 'Google', template: 'https://www.google.com/search?q=%s', icon: '/engines/google.png' },
+	{
+		name: 'Bing',
+		template: 'https://www.bing.com/search?q=%s',
+		icon: bundledAsset('/engines/bing.png'),
+	},
+	{
+		name: 'Google',
+		template: 'https://www.google.com/search?q=%s',
+		icon: bundledAsset('/engines/google.png'),
+	},
 	{
 		name: 'DuckDuckGo',
 		template: 'https://duckduckgo.com/?q=%s',
-		icon: '/engines/duckduckgo.png',
+		icon: bundledAsset('/engines/duckduckgo.png'),
 	},
-	{ name: 'Brave', template: 'https://search.brave.com/search?q=%s', icon: '/engines/brave.svg' },
+	{
+		name: 'Brave',
+		template: 'https://search.brave.com/search?q=%s',
+		icon: bundledAsset('/engines/brave.svg'),
+	},
 ] as const;
 
 const providers: Record<string, string> = Object.fromEntries(

@@ -3,6 +3,7 @@ import { render, type JSX } from '@solidjs/web';
 import { pageSidebarKey, readPageSidebar, writePageSidebar } from './sidebar';
 import { Glyph } from './ui';
 import { NavSection } from './nav';
+import { bundledAsset } from '../shared/bundled-asset';
 import { storage } from '../shared/storage';
 import {
 	dropActiveClass,
@@ -221,7 +222,7 @@ export function createShell(container: HTMLElement, options: ShellOptions): Shel
 			>
 				<aside class="nuggets-page-sidebar" hidden={!sidebarExpanded()}>
 					<div class="nuggets-page-brand">
-						<img src="/nuggets.png" alt="" />
+						<img src={bundledAsset('/nuggets.png')} alt="" />
 						<span>Nuggets</span>
 					</div>
 					<div

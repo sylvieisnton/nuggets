@@ -3,9 +3,16 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { gateCookieHeader, hasGateCookie, shouldGate, stripClientScripts } from './gate.ts';
+import { routeMap } from './route-map.ts';
 
 const documentDestinations: ReadonlySet<string> = new Set(['', 'document', 'iframe', 'frame']);
-const internalPrefixes = ['/@', '/~/', '/rin/', '/node_modules/', '/src/'];
+const internalPrefixes = [
+	'/@',
+	routeMap.proxyPrefix,
+	'/node_modules/',
+	'/src/',
+	routeMap.assetPrefix,
+];
 
 export function isPageRequest(
 	request: Pick<IncomingMessage, 'method' | 'url' | 'headers'>,

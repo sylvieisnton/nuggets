@@ -1,5 +1,6 @@
 import { decodeImageDataUrl, isImageDataUrl, readImageDataUrl } from './image-data';
 import { proxiedUrl } from '../proxy';
+import { routes } from './routes';
 import { storage } from './storage';
 import { activeTabIsPrivate } from '../tabs/private';
 import { pruneExpired } from './utils';
@@ -154,7 +155,7 @@ async function fetchIcon(origin: string): Promise<{ icon?: string; confirmedMiss
 			if (
 				!resolved ||
 				resolved.origin !== location.origin ||
-				!resolved.pathname.startsWith('/~/')
+				!resolved.pathname.startsWith(routes().proxyPrefix)
 			)
 				continue;
 			const image = await probe(
