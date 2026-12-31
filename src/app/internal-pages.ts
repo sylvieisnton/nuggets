@@ -6,6 +6,7 @@ import {
 	newTab,
 	visibleTabs,
 } from '../browser/browser';
+import { forwardFrameShortcuts } from '../browser/frame-shortcuts';
 import {
 	playPendingGameLaunch,
 	readGamesViewState,
@@ -100,7 +101,10 @@ export function createInternalPages(options: { synchronize: () => void }): Inter
 			newTab: (value) => newTab(value, { private: isPrivate }),
 			changed: synchronize,
 			isPrivate: () => isPrivate,
-			onFrame: (win) => watchFrameFocus(tabElement, win),
+			onFrame: (win) => {
+				watchFrameFocus(tabElement, win);
+				forwardFrameShortcuts(win);
+			},
 		});
 		host.route = route;
 		host.results = results;

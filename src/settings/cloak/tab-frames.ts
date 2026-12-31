@@ -1,3 +1,4 @@
+import { createFrameKeydownWatcher } from '../../shared/frame-keydown';
 import { comboMatches, isCapturingCombo } from './combo';
 import { leaveTo, readPanicKeyConfig, silenceMedia, triggerPanic } from './panic';
 
@@ -16,48 +17,4 @@ function handleCloakKeydown(event: KeyboardEvent): void {
 	});
 }
 
-const watchedCloakWindows = new WeakMap<Window, Document>();
-const watchedIframes = new WeakSet<HTMLIFrameElement | HTMLFrameElement>();
-const observedFrameDocuments = new WeakSet<Document>();
-
-export function watchCloakFrame(win: Window | null | undefined): void {
-	if (!win) return;
-	let doc: Document;
-	try {
-		doc = win.document;
-	} catch {
-		return;
-	}
-	if (!doc) return;
-	if (watchedCloakWindows.get(win) === doc) return;
-	watchedCloakWindows.set(win, doc);
-	try {
-		win.addEventListener('keydown', handleCloakKeydown, true);
-	} catch {}
-	observeFrameDocument(doc);
-}
-
-function attachIframe(iframe: HTMLIFrameElement | HTMLFrameElement): void {
-	if (!watchedIframes.has(iframe)) {
-		watchedIframes.add(iframe);
-		iframe.addEventListener('load', () => watchCloakFrame(iframe.contentWindow));
-	}
-	try {
-		watchCloakFrame(iframe.contentWindow);
-	} catch {}
-}
-
-function observeFrameDocument(doc: Document): void {
-	if (observedFrameDocuments.has(doc)) return;
-	observedFrameDocuments.add(doc);
-	const collections = [doc.getElementsByTagName('iframe'), doc.getElementsByTagName('frame')];
-	const scan = () => {
-		for (const collection of collections) {
-			for (const frame of collection) attachIframe(frame as HTMLIFrameElement);
-		}
-	};
-	scan();
-	try {
-		doc.addEventListener('load', scan, true);
-	} catch {}
-}
+export const watchCloakFrame = createFrameKeydownWatcher(handleCloakKeydown);

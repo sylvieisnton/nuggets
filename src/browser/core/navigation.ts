@@ -5,7 +5,7 @@ import { createProxyFrame, type NavigationKind } from '../../proxy';
 import { watchFormInput } from '../../tabs/sleep';
 import { failedLoadSession } from '../../tabs/session';
 import { resolveAddress } from '../address';
-import { isEditableTarget, isMacPlatform, shortcutFor } from '../keyboard';
+import { forwardFrameShortcuts } from '../frame-shortcuts';
 import { currentPage, nextVisitTime, publish, publishFavicon } from './dom';
 import { renderActive, renderIcon, updatePage } from './render';
 import { focusSplitTab, selectTab } from './selection';
@@ -21,43 +21,6 @@ import {
 } from './state';
 import { newTab } from './tabs';
 import { notify } from '../../shared/utils';
-
-const shortcutForwardedWindows = new WeakSet<Window>();
-
-function forwardFrameShortcuts(win: Window): void {
-	if (shortcutForwardedWindows.has(win)) return;
-	shortcutForwardedWindows.add(win);
-	win.addEventListener(
-		'keydown',
-		(event) => {
-			if (
-				!event.isTrusted ||
-				event.isComposing ||
-				event.key === 'Process' ||
-				(event.altKey && isMacPlatform() && isEditableTarget(event.target)) ||
-				!shortcutFor(event)
-			)
-				return;
-			const forwarded = new KeyboardEvent('keydown', {
-				key: event.key,
-				code: event.code,
-				ctrlKey: event.ctrlKey,
-				metaKey: event.metaKey,
-				altKey: event.altKey,
-				shiftKey: event.shiftKey,
-				repeat: event.repeat,
-				bubbles: true,
-				cancelable: true,
-			});
-			document.dispatchEvent(forwarded);
-			if (forwarded.defaultPrevented) {
-				event.preventDefault();
-				event.stopPropagation();
-			}
-		},
-		true,
-	);
-}
 
 function abandonPending(tab: Tab, session: Session, failedUrl: string | undefined) {
 	const before = displayed(tab);
