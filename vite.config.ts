@@ -10,12 +10,14 @@ import { loopback, sharedHost } from './server/origin.ts';
 import { routeMap } from './server/route-map.ts';
 import { staticBuild } from './server/static-build.ts';
 
+const defaultRelayUrl = 'https://rin.sylvieon.dev/';
+
 const securityHeaders = {
 	'Content-Security-Policy': "frame-ancestors 'self'",
 } as const;
 
 const serverOptions = {
-	host: loopback,
+	host: process.env.NUGGETS_HOST || loopback,
 	strictPort: true,
 	headers: securityHeaders,
 	allowedHosts: sharedHost ? [new URL(`https://${sharedHost}`).hostname] : [],
@@ -47,7 +49,7 @@ function modeOptions(mode: string) {
 	const single = mode === 'static-single';
 	const compact = isStatic(mode);
 	const env = loadEnv(mode, process.cwd(), 'NUGGETS_');
-	const relayUrl = compact ? (env.NUGGETS_RELAY_URL ?? '') : '';
+	const relayUrl = compact ? env.NUGGETS_RELAY_URL || defaultRelayUrl : '';
 	if (relayUrl) {
 		const url = new URL(relayUrl);
 		if (
