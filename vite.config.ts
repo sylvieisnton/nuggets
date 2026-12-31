@@ -120,10 +120,10 @@ export default defineConfig({
 		{ name: 'nuggets-build-mode', config: (_config, { mode }) => modeOptions(mode) },
 		normalBuild(gatePlugin()),
 		solid(),
+		merpObfuscationPlugin({ scramjetDist, controllerDist }),
 		staticBuild({ single: false, scramjetDist, controllerDist }),
 		staticBuild({ single: true, scramjetDist, controllerDist }),
 		normalBuild(proxyWorker()),
-		merpObfuscationPlugin({ scramjetDist, controllerDist }),
 	],
 	build: {
 		copyPublicDir: false,

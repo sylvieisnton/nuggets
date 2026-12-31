@@ -76,13 +76,14 @@ export NUGGETS_RIN_DIR="$HOME/.local/share/nuggets-rin"
 export RIN_SERVER_BIN=/usr/local/bin/rin-server
 
 bun run build
-bun run build:static
+NUGGETS_RELAY_URL='https://rin.example.com/' bun run build:static
 bun run preview
 ```
 
-Then serve the contents of `dist-static/` from
-`https://static.example.com/` and reverse proxy `https://rin.sylvieon.dev/` to
-`http://127.0.0.1:4173`. For example, with Caddy:
+The origin serving `dist-static/` must be listed in `NUGGETS_STATIC_ORIGINS`.
+Then serve the contents of `dist-static/` from `https://static.example.com/`
+and reverse proxy `https://rin.example.com/` to `http://127.0.0.1:4173`. For
+example, with Caddy:
 
 ```
 rin.example.com {

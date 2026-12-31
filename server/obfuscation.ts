@@ -237,7 +237,7 @@ export function merpObfuscationPlugin(directories: VendorDirectories): Plugin {
 			};
 		},
 		generateBundle: {
-			order: 'pre',
+			order: 'post',
 			async handler(_options, bundle) {
 				for (const output of Object.values(bundle)) {
 					if (output.type === 'chunk') {

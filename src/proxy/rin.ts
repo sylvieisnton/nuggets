@@ -1,9 +1,16 @@
 import type { RinOptions } from '@sylvieisnton/rin-transport';
 import { routes } from '../shared/routes';
 
-export function rinRelayUrl(): string {
+function relayUrl(): URL | undefined {
 	const relay = typeof __NUGGETS_RELAY_URL__ === 'undefined' ? '' : __NUGGETS_RELAY_URL__;
-	const url = new URL(relay || routes().relay, location.href);
+	if (!relay) return undefined;
+	const url = new URL(relay);
+	url.pathname = `${url.pathname}${routes().relay.slice(1)}`;
+	return url;
+}
+
+export function rinRelayUrl(): string {
+	const url = relayUrl() ?? new URL(routes().relay, location.href);
 	if (url.protocol === 'ws:' || url.protocol === 'wss:') return url.href;
 	url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
 	return url.href;
@@ -12,12 +19,11 @@ export function rinRelayUrl(): string {
 let options: Promise<RinOptions> | undefined;
 
 async function loadOptions(): Promise<RinOptions> {
-	const url = new URL(routes().relayConfig, location.href);
-	if (typeof __NUGGETS_RELAY_URL__ !== 'undefined' && __NUGGETS_RELAY_URL__) {
-		const relay = new URL(__NUGGETS_RELAY_URL__);
-		relay.protocol = relay.protocol === 'wss:' ? 'https:' : relay.protocol;
-		url.protocol = relay.protocol;
-		url.host = relay.host;
+	const relay = relayUrl();
+	const url = relay ?? new URL(routes().relayConfig, location.href);
+	if (relay) {
+		url.protocol =
+			relay.protocol === 'wss:' ? 'https:' : relay.protocol === 'ws:' ? 'http:' : relay.protocol;
 		url.pathname = `${relay.pathname}${routes().relayConfig.slice(routes().relay.length)}`;
 	}
 	const response = await fetch(url, {
