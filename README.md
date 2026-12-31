@@ -66,6 +66,13 @@ single-file build only displays HTML and plain-text pages; use `dist-static` for
 the full proxy. Browsers require HTTPS (or localhost) for the service worker
 used by `dist-static`.
 
+The single-file build can also be opened directly with `file://`. Browsers send
+`Origin: null` for those pages, so add the literal `null` to
+`NUGGETS_STATIC_ORIGINS` (for example `NUGGETS_STATIC_ORIGINS=null`) to allow
+them to fetch relay credentials and open the relay WebSocket. Only enable this
+when you intend to support local `file://` builds, because every opaque origin
+presents the same `null` origin.
+
 ### Public example
 
 ```sh
@@ -101,15 +108,15 @@ obfuscated worker file with an aliased name.
 
 ## Relay environment variables
 
-| Variable                   | Used by                                        | Purpose                                                                                                                                                                                           |
-| -------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NUGGETS_OBFUSCATION_SEED` | Builds and server runtime                      | Seed for all route, file, chunk and server aliases. Default: `nuggets`. Use the same value for every build and for the running server.                                                            |
-| `NUGGETS_RELAY_URL`        | Static builds (`build:static`, `build:single`) | Public relay origin/prefix. Default: `https://rin.sylvieon.dev/`. Must end in `/`.                                                                                                                |
-| `NUGGETS_STATIC_ORIGINS`   | Server runtime                                 | Comma-separated exact origins allowed to fetch relay credentials and open the relay WebSocket. Public origins must use `https`; `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`. |
-| `NUGGETS_SHARED_HOST`      | Server runtime and build config                | Public host and optional port for the relay server, without `https://` or a trailing dot, for example `rin.sylvieon.dev`. Required when exposing the server through a reverse proxy.              |
-| `NUGGETS_HOST`             | Server runtime (`dev`, `preview`)              | Address the Vite server binds to. Default: `127.0.0.1`. Set to a LAN address when another host terminates HTTPS and proxies to this server.                                                       |
-| `NUGGETS_RIN_DIR`          | Server runtime                                 | Directory for the relay keys, certificate, generated `relay.json` and grants. Default: `.cache/rin/preview` for `preview` or `.cache/rin/dev` for `dev`.                                          |
-| `RIN_SERVER_BIN`           | Server runtime                                 | Path to `rin-server`. Default: `rin-server` from `PATH`.                                                                                                                                          |
+| Variable                   | Used by                                        | Purpose                                                                                                                                                                                                                                            |
+| -------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NUGGETS_OBFUSCATION_SEED` | Builds and server runtime                      | Seed for all route, file, chunk and server aliases. Default: `nuggets`. Use the same value for every build and for the running server.                                                                                                             |
+| `NUGGETS_RELAY_URL`        | Static builds (`build:static`, `build:single`) | Public relay origin/prefix. Default: `https://rin.sylvieon.dev/`. Must end in `/`.                                                                                                                                                                 |
+| `NUGGETS_STATIC_ORIGINS`   | Server runtime                                 | Comma-separated exact origins allowed to fetch relay credentials and open the relay WebSocket. Public origins must use `https`; `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`. Use the literal `null` to allow `file://` pages. |
+| `NUGGETS_SHARED_HOST`      | Server runtime and build config                | Public host and optional port for the relay server, without `https://` or a trailing dot, for example `rin.sylvieon.dev`. Required when exposing the server through a reverse proxy.                                                               |
+| `NUGGETS_HOST`             | Server runtime (`dev`, `preview`)              | Address the Vite server binds to. Default: `127.0.0.1`. Set to a LAN address when another host terminates HTTPS and proxies to this server.                                                                                                        |
+| `NUGGETS_RIN_DIR`          | Server runtime                                 | Directory for the relay keys, certificate, generated `relay.json` and grants. Default: `.cache/rin/preview` for `preview` or `.cache/rin/dev` for `dev`.                                                                                           |
+| `RIN_SERVER_BIN`           | Server runtime                                 | Path to `rin-server`. Default: `rin-server` from `PATH`.                                                                                                                                                                                           |
 
 The server only listens on loopback. Keep the Rin runtime directory private and
 back up its keys if you need the same relay identity later.

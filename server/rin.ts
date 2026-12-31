@@ -15,13 +15,14 @@ const tokenLifetimeSeconds = 30 * 24 * 60 * 60;
 const tokenReissueMs = 24 * 60 * 60 * 1000;
 const allowedDestinations = ['tcp/*:1-24', 'tcp/*:26-464', 'tcp/*:466-586', 'tcp/*:588-65535'];
 
-function staticOrigins(value = Bun.env.NUGGETS_STATIC_ORIGINS ?? ''): ReadonlySet<string> {
+export function staticOrigins(value = Bun.env.NUGGETS_STATIC_ORIGINS ?? ''): ReadonlySet<string> {
 	return new Set(
 		value
 			.split(',')
 			.map((entry) => entry.trim())
 			.filter(Boolean)
 			.map((entry) => {
+				if (entry === 'null') return entry;
 				const url = new URL(entry);
 				const local =
 					url.protocol === 'http:' &&
