@@ -6,6 +6,7 @@ export type CatalogRequest = {
 	existingIds?: string[];
 	sources?: readonly ImportedSource[];
 	fallbacks?: Record<string, string>;
+	catalogs?: Record<string, string>;
 };
 
 export async function importCatalog(
@@ -14,7 +15,15 @@ export async function importCatalog(
 ): Promise<WorkerReply> {
 	try {
 		const existingIds = new Set(request.existingIds);
-		const catalog = new ImportedGames(createCatalogFetch(request.fallbacks, fetchImpl));
+		const catalogs = request.catalogs;
+		const fetchCatalog = (input: string, init?: RequestInit) => {
+			if (catalogs && Object.hasOwn(catalogs, input)) {
+				const text = catalogs[input];
+				if (text !== undefined) return Promise.resolve(new Response(text));
+			}
+			return fetchImpl ? fetchImpl(input, init) : fetch(input, init);
+		};
+		const catalog = new ImportedGames(createCatalogFetch(request.fallbacks, fetchCatalog));
 		const { games, complete } = await catalog.fetchGamesList(request.sources);
 		return {
 			games: games

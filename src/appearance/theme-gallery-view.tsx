@@ -1,6 +1,7 @@
 import './theme-gallery.scss';
 import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { bundledAsset } from '../shared/bundled-asset';
 import { icon } from '../shared/icons';
 import { needsProxy } from './theme-background';
 import { gallerySignature, resolveThemePreviewImage, type ThemeGalleryItem } from './theme-gallery';
@@ -39,7 +40,7 @@ function PreviewImage(props: { source: string }): JSX.Element {
 					image = element;
 					element.draggable = false;
 					element.referrerPolicy = 'no-referrer';
-					if (!needsProxy(props.source)) element.src = props.source;
+					if (!needsProxy(props.source)) element.src = bundledAsset(props.source);
 				}}
 				loading="lazy"
 				decoding="async"

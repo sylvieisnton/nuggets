@@ -13,6 +13,9 @@ export const gamesCacheVersion = 4;
 
 const primarySources = sourceRegistry.filter((s) => !s.searchOnly).map((s) => s.id);
 const searchOnlySources = sourceRegistry.filter((s) => s.searchOnly).map((s) => s.id);
+const relayOnlySources = new Set<ImportedSource>(
+	sourceRegistry.filter((s) => !s.cors).map((s) => s.id),
+);
 
 function isSearchOnly(source: unknown): boolean {
 	return searchOnlySources.some((id) => id === source);
@@ -130,6 +133,24 @@ async function catalogFallbacks(
 	return fallbacks;
 }
 
+async function relayCatalogs(sources: readonly ImportedSource[]): Promise<Record<string, string>> {
+	if (typeof window === 'undefined' || !sources.length) return {};
+	const { relayResponse } = await import('../proxy/single/fetch');
+	const results = await Promise.allSettled(
+		sources.map(async (source) => {
+			const url = catalogUrls[source];
+			const response = await relayResponse(url);
+			if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+			return [url, await response.text()] as const;
+		}),
+	);
+	const catalogs: Record<string, string> = {};
+	for (const result of results) {
+		if (result.status === 'fulfilled') catalogs[result.value[0]] = result.value[1];
+	}
+	return catalogs;
+}
+
 async function importThroughRelay(
 	sources: readonly ImportedSource[],
 ): Promise<ImportResult<CompactGame>> {
@@ -178,10 +199,20 @@ function requestImports(sources: readonly ImportedSource[]): Promise<ImportResul
 				once: true,
 			},
 		);
-		void catalogFallbacks(sources).then((fallbacks) => {
+		void Promise.all([
+			relayCatalogs(sources.filter((source) => relayOnlySources.has(source))),
+			catalogFallbacks(sources.filter((source) => !relayOnlySources.has(source))),
+		]).then(([catalogs, fallbacks]) => {
 			if (failed) return;
 			try {
-				worker.postMessage({ existingIds: [], sources, fallbacks });
+				const request: {
+					existingIds: string[];
+					sources: readonly ImportedSource[];
+					fallbacks: Record<string, string>;
+					catalogs?: Record<string, string>;
+				} = { existingIds: [], sources, fallbacks };
+				if (Object.keys(catalogs).length) request.catalogs = catalogs;
+				worker.postMessage(request);
 			} catch (error) {
 				fail(error);
 			}

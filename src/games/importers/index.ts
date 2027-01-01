@@ -15,11 +15,41 @@ import {
 export type { GameEntry, ImportedGame } from '../types';
 
 export const sourceRegistry = [
-	{ id: 'gnMath', url: gnMathCatalogUrl, importer: GnMathGames, searchOnly: false },
-	{ id: 'truffled', url: truffledCatalogUrl, importer: TruffledGames, searchOnly: false },
-	{ id: 'selenite', url: seleniteCatalogUrl, importer: SeleniteGames, searchOnly: false },
-	{ id: 'velara', url: velaraCatalogUrl, importer: VelaraGames, searchOnly: false },
-	{ id: 'dogeub', url: dogeubCatalogUrl, importer: DogeUBGames, searchOnly: true },
+	{
+		id: 'gnMath',
+		url: gnMathCatalogUrl,
+		importer: GnMathGames,
+		searchOnly: false,
+		cors: true,
+	},
+	{
+		id: 'truffled',
+		url: truffledCatalogUrl,
+		importer: TruffledGames,
+		searchOnly: false,
+		cors: false,
+	},
+	{
+		id: 'selenite',
+		url: seleniteCatalogUrl,
+		importer: SeleniteGames,
+		searchOnly: false,
+		cors: true,
+	},
+	{
+		id: 'velara',
+		url: velaraCatalogUrl,
+		importer: VelaraGames,
+		searchOnly: false,
+		cors: false,
+	},
+	{
+		id: 'dogeub',
+		url: dogeubCatalogUrl,
+		importer: DogeUBGames,
+		searchOnly: true,
+		cors: true,
+	},
 ] as const;
 
 export const catalogUrls = Object.fromEntries(
