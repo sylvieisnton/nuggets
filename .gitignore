@@ -16,3 +16,4 @@ src/test/*
 ignore/
 
 ecosystem.config.cjs
+deploy.sh
