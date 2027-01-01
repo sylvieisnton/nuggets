@@ -97,7 +97,7 @@ function AboutPage(props: { actions: Actions }): JSX.Element {
 				/>
 				<FieldRow tag="div" label="Storage used" value={storageUsed()} />
 				<FieldRow tag="div" label="Github" description="Github repository for this project">
-					<a class="nuggets-page-button" href="https://github.com/your-repo" target="_blank">
+					<a class="nuggets-page-button" href="https://github.com/sylvieisnton/nuggets" target="_blank">
 						Open Github
 					</a>
 				</FieldRow>
