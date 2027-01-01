@@ -1,7 +1,7 @@
 import type { ProxyTransport } from '@mercuryworkshop/proxy-transports';
 import type { ScramjetContext } from '@mercuryworkshop/scramjet';
 import type { Controller } from '@mercuryworkshop/scramjet-controller';
-import { routePath, routes } from '../../shared/routes';
+import { claimMessage, routePath, routes } from '../../shared/routes';
 import { rinOptions } from '../rin';
 import { controllerApi, wasmPath } from './static-runtime';
 
@@ -96,6 +96,7 @@ async function waitForWorkerControl(): Promise<boolean> {
 		};
 		const timer = setTimeout(finish, 2000);
 		workers.addEventListener('controllerchange', finish);
+		void workers.ready.then(({ active }) => active?.postMessage(claimMessage));
 	});
 }
 

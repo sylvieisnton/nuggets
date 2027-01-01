@@ -8,6 +8,8 @@ export interface RouteMap {
 	readonly files: Readonly<Record<string, string>>;
 }
 
+export const claimMessage = 'claim';
+
 export const fallbackRoutes: RouteMap = {
 	proxyPrefix: '/~/sj/',
 	assetPrefix: '/assets/',

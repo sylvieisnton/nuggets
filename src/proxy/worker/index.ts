@@ -9,7 +9,7 @@ declare const self: ServiceWorkerGlobalScope & {
 	};
 };
 
-import { routePath } from '../../shared/routes.ts';
+import { claimMessage, routePath } from '../../shared/routes.ts';
 
 if (!__PROXY_SCRIPTS__) importScripts(routePath('/controller/controller.sw.js'));
 
@@ -47,6 +47,10 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 	handleShellRequest(event);
+});
+
+self.addEventListener('message', (event) => {
+	if (event.data === claimMessage) event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('install', (event) => {
