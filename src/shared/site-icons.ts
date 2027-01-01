@@ -2,6 +2,7 @@ import { decodeImageDataUrl, isImageDataUrl, readImageDataUrl } from './image-da
 import { proxiedUrl } from '../proxy';
 import { relayFetch } from '../proxy/single/network';
 import { routes } from './routes';
+import { hasStartupSettled, startupSettled } from './startup';
 import { storage } from './storage';
 import { activeTabIsPrivate } from '../tabs/private';
 import { pruneExpired } from './utils';
@@ -234,8 +235,12 @@ export function scheduleSiteIcon(
 			if (source) apply(source);
 		});
 	};
-	if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout });
-	else window.setTimeout(run, 0);
+	const schedule = () => {
+		if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout });
+		else window.setTimeout(run, 0);
+	};
+	if (cachedSiteIcon(value) || hasStartupSettled()) schedule();
+	else void startupSettled().then(schedule);
 }
 
 async function lookupIcon(origin: string, isPrivate: boolean): Promise<string | undefined> {

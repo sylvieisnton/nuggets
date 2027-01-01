@@ -1,4 +1,5 @@
 import { writeSetting } from '../../shared/setting-storage';
+import { startupSettled } from '../../shared/startup';
 import {
 	AdblockEngine,
 	isTopLevelNavigation,
@@ -180,7 +181,10 @@ export function initializeAdblock(): Promise<void> {
 				rebuildEngine();
 				notifyAdblock();
 			}
-			if (needsUpdate) await updateAdblockLists();
+			if (needsUpdate) {
+				await startupSettled();
+				await updateAdblockLists();
+			}
 		} catch {}
 	})();
 	return initializePromise;
