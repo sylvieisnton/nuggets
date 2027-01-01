@@ -23,7 +23,11 @@ async function loadOptions(): Promise<RinOptions> {
 	const url = relay ?? new URL(routes().relayConfig, location.href);
 	if (relay) {
 		url.protocol =
-			relay.protocol === 'wss:' ? 'https:' : relay.protocol === 'ws:' ? 'http:' : relay.protocol;
+			relay.protocol === 'wss:'
+				? 'https:'
+				: relay.protocol === 'ws:'
+					? 'http:'
+					: relay.protocol;
 		url.pathname = `${relay.pathname}${routes().relayConfig.slice(routes().relay.length)}`;
 	}
 	const response = await fetch(url, {

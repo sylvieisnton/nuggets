@@ -99,16 +99,14 @@ export async function relayFetch(input: string, request: RelayRequest): Promise<
 		) {
 			throw new Error('This address is blocked by your browsing rules.');
 		}
-		const debugHeaders = requestHeaders(url, method, request);
-		if (url.href.includes('bulk-route-definitions')) console.log('RELAYREQ', url.href, method, request.destination, JSON.stringify(debugHeaders), body?.byteLength ?? 0);
+		const upstreamHeaders = requestHeaders(url, method, request);
 		const response = await transport.request(
 			url,
 			method,
 			body,
-			debugHeaders,
+			upstreamHeaders,
 			request.signal,
 		);
-		if (url.href.includes('bulk-route-definitions')) console.log('RELAYRESP', response.status, JSON.stringify([...response.headers]));
 		const headers = new Headers();
 		for (const [name, value] of response.headers) {
 			try {

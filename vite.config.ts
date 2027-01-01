@@ -13,7 +13,7 @@ import { rinDirectory, rinOptions, rinPlugins } from './server/rin.ts';
 import { obfuscationSeed, routeMap } from './server/route-map.ts';
 import { staticBuild } from './server/static-build.ts';
 
-const defaultRelayUrl = 'https://rin.sylvieon.dev/';
+const defaultRelayUrl = 'https://nugget.ing/';
 
 const securityHeaders = {
 	'Content-Security-Policy': "frame-ancestors 'self'",

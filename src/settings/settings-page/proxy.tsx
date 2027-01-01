@@ -68,7 +68,7 @@ export function ProxyCard(): JSX.Element {
 }
 
 export const proxyKeywords =
-	'proxy network diagnostics connection rin relay url origin endpoint current origin service worker test connection';
+	'proxy network diagnostics connection proxy connection rin relay url origin endpoint current origin service worker test connection';
 
 export function proxyMatchesQuery(query: string): boolean {
 	return (

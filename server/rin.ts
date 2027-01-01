@@ -6,8 +6,14 @@ import type { Plugin, PreviewServer, ViteDevServer } from 'vite';
 import { isAllowedHost, sharedHost } from './origin.ts';
 import { routeMap } from './route-map.ts';
 
-const tokenLifetimeSeconds = 30 * 24 * 60 * 60;
-const allowedDestinations = ['tcp/*:1-24', 'tcp/*:26-464', 'tcp/*:466-586', 'tcp/*:588-65535'];
+const tokenLifetimeSeconds = 24 * 60 * 60;
+const allowedDestinations = [
+	'tcp/*:1-21',
+	'tcp/*:23-24',
+	'tcp/*:26-464',
+	'tcp/*:466-586',
+	'tcp/*:588-65535',
+];
 
 export function rinDirectory(mode: string): string {
 	const cache = process.env.XDG_CACHE_HOME || join(homedir(), '.cache');

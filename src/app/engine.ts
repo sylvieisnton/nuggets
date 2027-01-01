@@ -10,7 +10,8 @@ export function renderEngine() {
 	const name = storage.engine || 'Bing';
 	const engine = $('engine');
 	setControlLabel(engine, `Change search engine (${name})`);
-	engine.innerHTML = `<img src="${escapeHtml(engineIcon(name))}" alt="" draggable="false">` + icon('down');
+	engine.innerHTML =
+		`<img src="${escapeHtml(engineIcon(name))}" alt="" draggable="false">` + icon('down');
 	($('query') as HTMLInputElement).placeholder = `Search ${name} or enter a URL`;
 }
 

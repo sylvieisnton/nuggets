@@ -7,9 +7,7 @@ import { notify } from '../shared/utils';
 
 type Actions = { open: (value: string) => void; newTab: (value: string) => void };
 
-const authorLinks = [
-	['GitHub', 'More of my projects', 'https://github.com/sylvieisnton'],
-] as const;
+const authorLinks = [['GitHub', 'More of my projects', 'https://github.com/sylvieisnton']] as const;
 
 const projects = [
 	['Scramjet', 'https://github.com/MercuryWorkshop/scramjet'],
@@ -97,7 +95,10 @@ function AboutPage(props: { actions: Actions }): JSX.Element {
 				/>
 				<FieldRow tag="div" label="Storage used" value={storageUsed()} />
 				<FieldRow tag="div" label="Github" description="Github repository for this project">
-					<OpenButton actions={props.actions} url="https://github.com/sylvieisnton/nuggets" />
+					<OpenButton
+						actions={props.actions}
+						url="https://github.com/sylvieisnton/nuggets"
+					/>
 				</FieldRow>
 				{!singleFileBuild() ? (
 					<FieldRow

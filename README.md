@@ -42,7 +42,7 @@ credentials. The Rin plugin in Vite provides both.
 
 The static build embeds the aliased route names derived from
 `NUGGETS_OBFUSCATION_SEED`. Use the same seed to build the static files and run
-the server. Static builds default to the relay at `https://rin.sylvieon.dev/`. Set
+the server. Static builds default to the relay at `https://nugget.ing/`. Set
 `NUGGETS_RELAY_URL` when building static files for a different relay origin. It
 must be an HTTP(S) URL ending in `/`; the client converts it to `ws:`/`wss:` for
 the relay connection.
@@ -114,8 +114,8 @@ worker file with an aliased name.
 | Variable                   | Used by                                        | Purpose                                                                                                                                                                                                      |
 | -------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `NUGGETS_OBFUSCATION_SEED` | Builds and server runtime                      | Seed for route, file and chunk aliases. Default: `nuggets`. Use the same value for every build and for the running server.                                                                                   |
-| `NUGGETS_RELAY_URL`        | Static builds (`build:static`, `build:single`) | Public relay origin/prefix. Default: `https://rin.sylvieon.dev/`. Must end in `/`.                                                                                                                           |
-| `NUGGETS_SHARED_HOST`      | Server runtime and build config                | Public host and optional port for the relay server, without `https://` or a trailing dot, for example `rin.sylvieon.dev`. Required when exposing the server through a reverse proxy.                         |
+| `NUGGETS_RELAY_URL`        | Static builds (`build:static`, `build:single`) | Public relay origin/prefix. Default: `https://nugget.ing/`. Must end in `/`.                                                                                                                            |
+| `NUGGETS_SHARED_HOST`      | Server runtime and build config                | Public host and optional port for the relay server, without `https://` or a trailing dot, for example `nugget.ing`. Required when exposing the server through a reverse proxy.                          |
 | `NUGGETS_HOST`             | Server runtime (`dev`, `preview`)              | Address the Vite server binds to. Default: `0.0.0.0` for `dev`, `127.0.0.1` for `preview`. Set to a LAN address when another host terminates HTTPS and proxies to this server.                               |
 | `NUGGETS_RIN_DIR`          | Server runtime                                 | Directory for the relay keys, certificate, generated `relay.json` and grants. Default: `~/.cache/nuggets/rin/preview` for `preview` or `~/.cache/nuggets/rin/dev` for `dev`. It must be outside the project. |
 | `RIN_SERVER_BIN`           | Server runtime                                 | Path to `rin-server`. Default: `rin-server` from `PATH`.                                                                                                                                                     |
