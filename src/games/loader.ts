@@ -130,7 +130,20 @@ async function catalogFallbacks(
 	return fallbacks;
 }
 
+async function importThroughRelay(
+	sources: readonly ImportedSource[],
+): Promise<ImportResult<CompactGame>> {
+	const [{ importCatalog }, { relayResponse }] = await Promise.all([
+		import('./catalog-import'),
+		import('../proxy/single/fetch'),
+	]);
+	return parseWorkerReply(await importCatalog({ sources }, relayResponse));
+}
+
 function requestImports(sources: readonly ImportedSource[]): Promise<ImportResult<CompactGame>> {
+	if (typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__) {
+		return importThroughRelay(sources);
+	}
 	return new Promise((resolve, reject) => {
 		const worker = startCatalogWorker();
 		let failed = false;

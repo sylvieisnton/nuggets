@@ -1,9 +1,12 @@
 import { decodeImageDataUrl, isImageDataUrl, readImageDataUrl } from './image-data';
 import { proxiedUrl } from '../proxy';
+import { relayFetch } from '../proxy/single/network';
 import { routes } from './routes';
 import { storage } from './storage';
 import { activeTabIsPrivate } from '../tabs/private';
 import { pruneExpired } from './utils';
+
+const single = typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__;
 
 type SiteIconOptions = { private?: boolean };
 
@@ -117,19 +120,43 @@ async function verifiedCachedIcon(
 	return {};
 }
 
+async function singleResponse(url: string): Promise<Response> {
+	const response = await relayFetch(url, {
+		destination: 'image',
+		referrer: new URL('/', url).href,
+		credentials: false,
+	});
+	return new Response([204, 205, 304].includes(response.status) ? null : response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers: response.headers,
+	});
+}
+
 async function fetchIcon(origin: string): Promise<{ icon?: string; confirmedMiss: boolean }> {
 	let confirmedMiss = true;
+	async function request(
+		url: string,
+		alreadyProxied: boolean,
+	): Promise<{ response: Response; url: string } | undefined> {
+		if (single) return { response: await singleResponse(url), url };
+		const target = alreadyProxied ? url : await proxiedUrl(url);
+		if (!target) return undefined;
+		return {
+			response: await fetch(target, { credentials: 'omit', redirect: 'manual' }),
+			url: target,
+		};
+	}
 	async function probe(
 		url: string,
 		read: (response: Response, target: string) => Promise<string | undefined>,
 		alreadyProxied = false,
 	) {
 		try {
-			const target = alreadyProxied ? url : await proxiedUrl(url);
-			if (target) {
-				const response = await fetch(target, { credentials: 'omit', redirect: 'manual' });
-				if (response.ok) return await read(response, target);
-				if (response.status === 404 || response.status === 410) return;
+			const result = await request(url, alreadyProxied);
+			if (result) {
+				if (result.response.ok) return await read(result.response, result.url);
+				if (result.response.status === 404 || result.response.status === 410) return;
 			}
 		} catch {}
 		confirmedMiss = false;
@@ -152,16 +179,19 @@ async function fetchIcon(origin: string): Promise<{ icon?: string; confirmedMiss
 				continue;
 			}
 			const resolved = URL.parse(href, pageUrl);
-			if (
-				!resolved ||
+			if (!resolved) continue;
+			if (single) {
+				if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') continue;
+			} else if (
 				resolved.origin !== location.origin ||
 				!resolved.pathname.startsWith(routes().proxyPrefix)
-			)
+			) {
 				continue;
+			}
 			const image = await probe(
 				resolved.href,
 				(response) => readImageDataUrl(response),
-				true,
+				!single,
 			);
 			if (image) return image;
 		}

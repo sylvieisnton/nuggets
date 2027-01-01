@@ -4,7 +4,7 @@ import { ensureController } from './index/controller.ts';
 import { registerFetchHooks, topLevelNativeUrl } from './index/frame-fetch.ts';
 import { registerPageSession, type FrameSessionState } from './index/frame-session.ts';
 import { fragmentOf } from './index/navigation.ts';
-import { createDocumentFrame } from './index/static-document.ts';
+import { createDocumentFrame } from './single/frame.ts';
 import { navigationUrl } from './url.ts';
 import type {
 	ChangeListener,

@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import { Indraughts as transformSources } from 'merp-obfuscator';
+import { Worker } from 'node:worker_threads';
+import { transformModules } from '@sylvieisnton/merp';
 import type { Plugin } from 'vite';
 import { obfuscationSeed, publicFiles, routeFile, routeMap, routePath } from './route-map.ts';
 
@@ -9,7 +11,7 @@ const nameCache = new Map<string, string>();
 export function obfuscatedName(key: string): string {
 	const cached = nameCache.get(key);
 	if (cached) return cached;
-	const result = transformSources(
+	const result = transformModules(
 		{ 'name.js': 'const n = 0;' },
 		{
 			seed: `${obfuscationSeed}:name:${key}`,
@@ -25,17 +27,73 @@ export function obfuscatedName(key: string): string {
 	return name;
 }
 
-export function obfuscateCode(source: string, name = 'chunk.js'): string {
-	const result = transformSources(
-		{ [name]: source },
-		{
-			seed: obfuscationSeed,
-			renameFiles: false,
-			preservePublicNames: true,
-			escapeCharacters: true,
-		},
+const maxObfuscationWorkers = 4;
+
+export interface ObfuscationTask {
+	readonly name: string;
+	readonly source: string;
+}
+
+function formatSize(bytes: number): string {
+	return bytes >= 1024 * 1024
+		? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+		: `${(bytes / 1024).toFixed(1)} kB`;
+}
+
+function formatSeconds(milliseconds: number): string {
+	return `${(milliseconds / 1000).toFixed(1)}s`;
+}
+
+function obfuscateInWorker(task: ObfuscationTask): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const worker = new Worker(new URL('./obfuscation-worker.ts', import.meta.url), {
+			workerData: { name: task.name, source: task.source, seed: obfuscationSeed },
+		});
+		worker.once('message', (result: string) => {
+			resolve(result);
+			void worker.terminate();
+		});
+		worker.once('error', reject);
+		worker.once('exit', (code) => {
+			if (code !== 0) {
+				reject(new Error(`Obfuscation worker for ${task.name} exited with code ${code}.`));
+			}
+		});
+	});
+}
+
+export async function obfuscateMany(
+	tasks: readonly ObfuscationTask[],
+	concurrency = Math.min(maxObfuscationWorkers, availableParallelism()),
+): Promise<string[]> {
+	if (tasks.length === 0) return [];
+	const results = new Array<string>(tasks.length);
+	const ordered = tasks
+		.map((task, index) => ({ task, index }))
+		.sort((a, b) => b.task.source.length - a.task.source.length);
+	const started = performance.now();
+	let next = 0;
+	const run = async (): Promise<void> => {
+		for (;;) {
+			const entry = ordered[next];
+			if (!entry) return;
+			next++;
+			const taskStarted = performance.now();
+			console.log(`[obfuscate] ${entry.task.name} (${formatSize(entry.task.source.length)})`);
+			const result = await obfuscateInWorker(entry.task);
+			results[entry.index] = result;
+			console.log(
+				`[obfuscate] ${entry.task.name} done in ${formatSeconds(performance.now() - taskStarted)}`,
+			);
+		}
+	};
+	await Promise.all(
+		Array.from({ length: Math.min(Math.max(1, concurrency), ordered.length) }, () => run()),
 	);
-	return result.transformed[0]?.text ?? source;
+	console.log(
+		`[obfuscate] ${tasks.length} files in ${formatSeconds(performance.now() - started)}`,
+	);
+	return results;
 }
 
 const vendorReplacements: readonly (readonly [string, string])[] = [
@@ -56,10 +114,6 @@ export function rewriteVendorPaths(source: string): string {
 		if (from !== to) output = output.replaceAll(from, to);
 	}
 	return output;
-}
-
-export function obfuscateVendor(source: string, name: string): string {
-	return obfuscateCode(rewriteVendorPaths(source), name);
 }
 
 const publicReplacements = (): readonly (readonly [string, string])[] => {
@@ -101,15 +155,20 @@ export async function runtimeFiles(
 		readFile(join(directories.controllerDist, 'controller.inject.js'), 'utf8'),
 		readFile(join(directories.controllerDist, 'controller.sw.js'), 'utf8'),
 	]);
-	return new Map<string, string | Uint8Array>([
-		['/scramjet/scramjet.js', obfuscateVendor(scramjet, 'scramjet.js')],
-		['/scramjet/scramjet.wasm', wasm],
-		['/controller/controller.api.js', obfuscateVendor(controllerApi, 'controller.api.js')],
+	const [obfuscatedScramjet, obfuscatedApi, obfuscatedInject, obfuscatedSw] = await obfuscateMany(
 		[
-			'/controller/controller.inject.js',
-			obfuscateVendor(controllerInject, 'controller.inject.js'),
+			{ name: 'scramjet.js', source: rewriteVendorPaths(scramjet) },
+			{ name: 'controller.api.js', source: rewriteVendorPaths(controllerApi) },
+			{ name: 'controller.inject.js', source: rewriteVendorPaths(controllerInject) },
+			{ name: 'controller.sw.js', source: rewriteVendorPaths(controllerSw) },
 		],
-		['/controller/controller.sw.js', obfuscateVendor(controllerSw, 'controller.sw.js')],
+	);
+	return new Map<string, string | Uint8Array>([
+		['/scramjet/scramjet.js', obfuscatedScramjet!],
+		['/scramjet/scramjet.wasm', wasm],
+		['/controller/controller.api.js', obfuscatedApi!],
+		['/controller/controller.inject.js', obfuscatedInject!],
+		['/controller/controller.sw.js', obfuscatedSw!],
 	]);
 }
 
@@ -123,13 +182,13 @@ const mimeTypes: Readonly<Record<string, string>> = {
 	js: 'text/javascript',
 };
 
-export function merpObfuscationPlugin(directories: VendorDirectories): Plugin {
+export function aliasedAssets(directories: VendorDirectories): Plugin {
 	let staticMode = false;
 	let publicDir = '';
 	let runtime: Promise<Map<string, string | Uint8Array>> | undefined;
 	const getRuntime = () => (runtime ??= runtimeFiles(directories));
 	return {
-		name: 'nuggets-merp-obfuscation',
+		name: 'nuggets-aliased-assets',
 		enforce: 'post',
 		config() {
 			return {
@@ -240,13 +299,12 @@ export function merpObfuscationPlugin(directories: VendorDirectories): Plugin {
 			order: 'post',
 			async handler(_options, bundle) {
 				for (const output of Object.values(bundle)) {
-					if (output.type === 'chunk') {
-						output.code = obfuscateCode(output.code, output.fileName);
-					} else if (output.fileName.endsWith('.css')) {
+					if (output.type === 'asset' && output.fileName.endsWith('.css')) {
 						output.source = rewritePublicPaths(output.source.toString());
 					}
 				}
 				if (staticMode) return;
+				const runtime = await getRuntime();
 				for (const file of publicFiles(publicDir)) {
 					let source: string | Uint8Array = await readFile(
 						join(publicDir, file.replace(/^\//, '')),
@@ -260,7 +318,7 @@ export function merpObfuscationPlugin(directories: VendorDirectories): Plugin {
 						source,
 					});
 				}
-				for (const [file, source] of await getRuntime()) {
+				for (const [file, source] of runtime) {
 					this.emitFile({
 						type: 'asset',
 						fileName: routeFile(file),

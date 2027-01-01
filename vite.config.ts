@@ -4,10 +4,13 @@ import { resolve } from 'node:path';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { gatePlugin } from './server/gate-plugin.ts';
-import { merpObfuscationPlugin, obfuscateCode, obfuscatedName } from './server/obfuscation.ts';
+import { htmlDownload } from './server/html-download.ts';
+import { obfuscateChunks } from './server/merp.ts';
+import { aliasedAssets, obfuscatedName } from './server/obfuscation.ts';
 import { proxyWorker } from './server/proxy-worker.ts';
-import { loopback, sharedHost } from './server/origin.ts';
-import { routeMap } from './server/route-map.ts';
+import { loopback } from './server/origin.ts';
+import { rinDirectory, rinOptions, rinPlugins } from './server/rin.ts';
+import { obfuscationSeed, routeMap } from './server/route-map.ts';
 import { staticBuild } from './server/static-build.ts';
 
 const defaultRelayUrl = 'https://rin.sylvieon.dev/';
@@ -16,11 +19,20 @@ const securityHeaders = {
 	'Content-Security-Policy': "frame-ancestors 'self'",
 } as const;
 
-const serverOptions = {
-	host: process.env.NUGGETS_HOST || loopback,
+const sharedServerOptions = {
 	strictPort: true,
 	headers: securityHeaders,
-	allowedHosts: sharedHost ? [new URL(`https://${sharedHost}`).hostname] : [],
+	allowedHosts: true as const,
+};
+
+const serverOptions = {
+	host: process.env.NUGGETS_HOST || '0.0.0.0',
+	...sharedServerOptions,
+};
+
+const previewOptions = {
+	host: process.env.NUGGETS_HOST || loopback,
+	...sharedServerOptions,
 };
 
 const { NUGGETS_SCRAMJET_DIR: scramjetCheckout } = loadEnv('', process.cwd(), 'NUGGETS_');
@@ -83,28 +95,12 @@ function modeOptions(mode: string) {
 
 const obfuscatedAssets = routeMap.assetPrefix.replace(/^\//, '').replace(/\/$/, '');
 
-const workerObfuscation: Plugin = {
-	name: 'nuggets-merp-worker',
-	apply: 'build',
-	enforce: 'post',
-	generateBundle: {
-		order: 'pre',
-		handler(_options, bundle) {
-			for (const output of Object.values(bundle)) {
-				if (output.type === 'chunk') {
-					output.code = obfuscateCode(output.code, output.fileName);
-				}
-			}
-		},
-	},
-};
-
-export default defineConfig({
+export default defineConfig(({ command, isPreview, mode }) => ({
 	define: {
 		__NUGGETS_ROUTES__: JSON.stringify(routeMap),
 	},
 	worker: {
-		plugins: () => [workerObfuscation],
+		plugins: () => [obfuscateChunks(obfuscationSeed)],
 		rolldownOptions: {
 			output: {
 				entryFileNames: (chunk) =>
@@ -120,15 +116,20 @@ export default defineConfig({
 		{ name: 'nuggets-build-mode', config: (_config, { mode }) => modeOptions(mode) },
 		normalBuild(gatePlugin()),
 		solid(),
-		merpObfuscationPlugin({ scramjetDist, controllerDist }),
+		obfuscateChunks(obfuscationSeed),
+		aliasedAssets({ scramjetDist, controllerDist }),
 		staticBuild({ single: false, scramjetDist, controllerDist }),
 		staticBuild({ single: true, scramjetDist, controllerDist }),
+		htmlDownload(),
 		normalBuild(proxyWorker()),
+		command === 'serve' &&
+			!isStatic(mode) &&
+			rinPlugins(rinOptions(rinDirectory(isPreview ? 'preview' : 'dev'))),
 	],
 	build: {
 		copyPublicDir: false,
 		minify: 'esbuild',
 	},
 	server: serverOptions,
-	preview: serverOptions,
-});
+	preview: previewOptions,
+}));

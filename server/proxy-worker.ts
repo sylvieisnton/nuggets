@@ -3,8 +3,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, type Plugin } from 'vite';
-import { obfuscateCode } from './obfuscation.ts';
-import { routeFile, routeMap, routePath } from './route-map.ts';
+import { obfuscateChunks } from './merp.ts';
+import { obfuscationSeed, routeFile, routeMap, routePath } from './route-map.ts';
 
 const WORKER_FILE = 'proxy-sw.js';
 const entry = fileURLToPath(new URL('../src/proxy/worker/index.ts', import.meta.url));
@@ -22,6 +22,7 @@ export async function buildProxyWorker(options: ProxyWorkerOptions): Promise<str
 		envDir: false,
 		publicDir: false,
 		logLevel: 'warn',
+		plugins: [obfuscateChunks(obfuscationSeed)],
 		define: {
 			__DEV__: JSON.stringify(options.dev),
 			__SHELL_ASSETS__: JSON.stringify(options.assets),
@@ -43,7 +44,7 @@ export async function buildProxyWorker(options: ProxyWorkerOptions): Promise<str
 	if (!bundle || !('output' in bundle) || bundle.output.length !== 1) {
 		throw new Error('The proxy service worker must build into a single file.');
 	}
-	return obfuscateCode(bundle.output[0].code, WORKER_FILE);
+	return bundle.output[0].code;
 }
 
 export function shellVersion(files: ReadonlyMap<string, string | Uint8Array>): string {
@@ -70,6 +71,7 @@ export function proxyWorker(): Plugin {
 	let publicDir = '';
 	return {
 		name: 'nuggets-proxy-worker',
+		enforce: 'post',
 		configResolved(config) {
 			publicDir = config.publicDir;
 		},

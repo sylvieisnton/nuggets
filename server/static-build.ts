@@ -1,15 +1,22 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import type { Plugin } from 'vite';
+import { build, type Plugin } from 'vite';
+import { obfuscateChunks } from './merp.ts';
 import { runtimeFiles } from './obfuscation.ts';
 import { buildProxyWorker, readPublicFiles, shellVersion } from './proxy-worker.ts';
-import { routeFile, routePath } from './route-map.ts';
+import { obfuscationSeed, routeFile, routePath } from './route-map.ts';
 
 const assetModule = fileURLToPath(new URL('../src/shared/static-assets.ts', import.meta.url));
 const runtimeModule = fileURLToPath(
 	new URL('../src/proxy/index/static-runtime.ts', import.meta.url),
 );
 const catalogWorker = fileURLToPath(new URL('../src/games/catalog-worker.ts', import.meta.url));
+const frameRuntimeModule = fileURLToPath(
+	new URL('../src/proxy/single/runtime-source.ts', import.meta.url),
+);
+const frameRuntimeEntry = fileURLToPath(
+	new URL('../src/proxy/single/runtime/index.ts', import.meta.url),
+);
 const mimeTypes: Readonly<Record<string, string>> = {
 	avif: 'image/avif',
 	jpeg: 'image/jpeg',
@@ -19,6 +26,30 @@ const mimeTypes: Readonly<Record<string, string>> = {
 
 function dataUrl(type: string, source: string | Uint8Array): string {
 	return `data:${type};base64,${Buffer.from(source).toString('base64')}`;
+}
+
+async function buildFrameRuntime(): Promise<string> {
+	const result = await build({
+		configFile: false,
+		envDir: false,
+		publicDir: false,
+		logLevel: 'warn',
+		plugins: [obfuscateChunks(obfuscationSeed)],
+		build: {
+			write: false,
+			minify: true,
+			modulePreload: false,
+			rolldownOptions: {
+				input: frameRuntimeEntry,
+				output: { format: 'iife', entryFileNames: 'frame-runtime.js' },
+			},
+		},
+	});
+	const [bundle] = Array.isArray(result) ? result : [result];
+	if (!bundle || !('output' in bundle) || bundle.output.length !== 1) {
+		throw new Error('The frame runtime must build into a single file.');
+	}
+	return bundle.output[0].code;
 }
 
 function replaceAssets(source: string, assets: Readonly<Record<string, string>>): string {
@@ -100,6 +131,9 @@ export function startCatalogWorker() { return new InlineCatalogWorker(); }`;
 			if (id === assetModule) {
 				return (await staticAssets()).module;
 			}
+			if (single && id === frameRuntimeModule) {
+				return `export const frameRuntime = ${JSON.stringify('__NUGGETS_FRAME_RUNTIME__')};`;
+			}
 			if (id !== runtimeModule) return;
 			return `export const controllerApi = ${JSON.stringify('__NUGGETS_STATIC_CONTROLLER_API__')};
 export const wasmPath = ${JSON.stringify('__NUGGETS_STATIC_WASM__')};`;
@@ -125,11 +159,15 @@ export const wasmPath = ${JSON.stringify('__NUGGETS_STATIC_WASM__')};`;
 					'__NUGGETS_STATIC_WASM__',
 					single ? '' : dataUrl('application/wasm', wasm),
 				);
+				if (single) {
+					allReplacements.set('__NUGGETS_FRAME_RUNTIME__', await buildFrameRuntime());
+				}
 				for (const output of Object.values(bundle)) {
 					if (output.type !== 'chunk') continue;
 					let code = output.code;
 					for (const [token, value] of allReplacements) {
-						code = code.replaceAll(escapedStringLiteral(token), JSON.stringify(value));
+						const literal = JSON.stringify(value);
+						code = code.replaceAll(escapedStringLiteral(token), () => literal);
 					}
 					output.code = code;
 				}

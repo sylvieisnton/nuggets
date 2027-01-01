@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Indraughts as transformSources } from 'merp-obfuscator';
+import { transformModules } from '@sylvieisnton/merp';
 
 export const obfuscationSeed = process.env.NUGGETS_OBFUSCATION_SEED || 'nuggets';
 
@@ -45,7 +45,7 @@ function generatedNames(keys: readonly string[], scope: string): Map<string, str
 	const source = `(() => { ${keys
 		.map((_, index) => `const n${index} = ${index};`)
 		.join('\n')} return [${keys.map((_, index) => `n${index}`).join(',')}]; })();`;
-	const result = transformSources(
+	const result = transformModules(
 		{ [`${scope}.js`]: source },
 		{
 			seed: `${obfuscationSeed}:${scope}`,

@@ -92,7 +92,7 @@
 }
 
 .nuggets-page-search:focus-within,
-.nuggets-page-shell :is(button, select, .nuggets-page-toggle):focus-visible,
+.nuggets-page-shell :is(button, select, .nuggets-page-button, .nuggets-page-toggle):focus-visible,
 .nuggets-page-shell input:focus-visible:not(.nuggets-page-search input),
 .customize-sidebar :is(button, select, .nuggets-page-toggle):focus-visible,
 .customize-sidebar input:focus-visible:not(.nuggets-page-search input) {
@@ -144,6 +144,19 @@
 
 .nuggets-page-primary .nuggets-page-glyph {
 	color: var(--op-accent);
+}
+
+a.nuggets-page-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--control-gap);
+	color: inherit;
+	text-decoration: none;
+
+	&:hover {
+		background: var(--chrome-hover);
+	}
 }
 
 .nuggets-page-status {

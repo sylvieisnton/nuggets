@@ -30,6 +30,10 @@ function diagnostics() {
 	].join('\n');
 }
 
+function singleFileBuild(): boolean {
+	return typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__;
+}
+
 function copyDiagnostics() {
 	navigator.clipboard.writeText(diagnostics()).then(
 		() => notify('Diagnostics copied'),
@@ -92,6 +96,23 @@ function AboutPage(props: { actions: Actions }): JSX.Element {
 					}
 				/>
 				<FieldRow tag="div" label="Storage used" value={storageUsed()} />
+				<FieldRow tag="div" label="Github" description="Github repository for this project">
+					<a class="nuggets-page-button" href="https://github.com/your-repo" target="_blank">
+						Open Github
+					</a>
+				</FieldRow>
+				{!singleFileBuild() ? (
+					<FieldRow
+						tag="div"
+						label="HTML file"
+						description="Download the standalone single-file build"
+					>
+						<a class="nuggets-page-button" href="/nuggets.html" download="nuggets.html">
+							<Glyph name="download" />
+							Download HTML
+						</a>
+					</FieldRow>
+				) : null}
 				<button type="button" class="nuggets-page-button" onClick={copyDiagnostics}>
 					<Glyph name="copy" />
 					Copy diagnostics
