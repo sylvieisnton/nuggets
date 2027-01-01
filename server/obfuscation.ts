@@ -136,6 +136,13 @@ export function rewritePublicPaths(text: string): string {
 	return output;
 }
 
+export function rewriteAbsoluteContentUrls(html: string): string {
+	return html.replace(
+		/(content="https?:\/\/[^/"]+)(\/[^"?#]*)/g,
+		(_match, origin: string, path: string) => `${origin}${routePath(path)}`,
+	);
+}
+
 export function isStaticMode(mode: string): boolean {
 	return mode === 'static-sw' || mode === 'static-single';
 }
@@ -281,7 +288,7 @@ export function aliasedAssets(directories: VendorDirectories): Plugin {
 			return null;
 		},
 		transformIndexHtml(html) {
-			return rewritePublicPaths(html);
+			return rewriteAbsoluteContentUrls(rewritePublicPaths(html));
 		},
 		outputOptions(options) {
 			const directory = routeMap.assetPrefix.replace(/^\//, '').replace(/\/$/, '');
