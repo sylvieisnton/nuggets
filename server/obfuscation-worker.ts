@@ -1,9 +1,8 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { obfuscateSource } from './merp.ts';
+import type { ObfuscationTask } from './obfuscation.ts';
 
-interface ObfuscationWork {
-	readonly name: string;
-	readonly source: string;
+interface ObfuscationWork extends ObfuscationTask {
 	readonly seed: string;
 }
 

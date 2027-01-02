@@ -1,7 +1,15 @@
 import type { ProxyTransport } from '@mercuryworkshop/proxy-transports';
 import type { ScramjetContext } from '@mercuryworkshop/scramjet';
 import type { Controller } from '@mercuryworkshop/scramjet-controller';
-import { claimMessage, routePath, routes } from '../../shared/routes';
+import {
+	controllerPath,
+	enginePath,
+	engineWasmPath,
+	injectPath,
+	proxyPrefix,
+	workerPath,
+} from '../../shared/paths';
+import { claimMessage } from '../../shared/routes';
 import { rinOptions } from '../rin';
 import { controllerApi, wasmPath } from './static-runtime';
 
@@ -31,8 +39,8 @@ async function initController(): Promise<Controller> {
 		throw new Error('The proxy requires a browser with service workers enabled.');
 	}
 
-	const [registration, { RinClient }, relay] = await Promise.all([
-		navigator.serviceWorker.register(routePath('/proxy-sw.js'), {
+	const [registration, { default: RinClient }, relay] = await Promise.all([
+		navigator.serviceWorker.register(workerPath, {
 			updateViaCache: 'none',
 		}),
 		import('@sylvieisnton/rin-transport'),
@@ -45,8 +53,8 @@ async function initController(): Promise<Controller> {
 		throw new Error('The proxy service worker did not take control. Reload and try again.');
 	}
 	runtime ??= (async () => {
-		if (typeof $scramjet === 'undefined') await loadScript(routePath('/scramjet/scramjet.js'));
-		await loadScript(compact ? controllerApi : routePath('/controller/controller.api.js'));
+		if (typeof $scramjet === 'undefined') await loadScript(enginePath);
+		await loadScript(compact ? controllerApi : controllerPath);
 	})().catch((error: unknown) => {
 		runtime = undefined;
 		throw error;
@@ -55,23 +63,15 @@ async function initController(): Promise<Controller> {
 
 	const transport: ProxyTransport = new RinClient(relay);
 	await transport.init();
-	const routeMap = routes();
 	const result = new $scramjetController.Controller({
 		serviceworker,
 		transport,
-		config: compact
-			? {
-					wasmPath,
-					prefix: routeMap.proxyPrefix,
-					scramjetPath: routePath('/scramjet/scramjet.js'),
-					injectPath: routePath('/controller/controller.inject.js'),
-				}
-			: {
-					prefix: routeMap.proxyPrefix,
-					scramjetPath: routePath('/scramjet/scramjet.js'),
-					injectPath: routePath('/controller/controller.inject.js'),
-					wasmPath: routePath('/scramjet/scramjet.wasm'),
-				},
+		config: {
+			prefix: proxyPrefix,
+			scramjetPath: enginePath,
+			injectPath,
+			wasmPath: compact ? wasmPath : engineWasmPath,
+		},
 	});
 	await result.wait();
 	return result;
@@ -123,6 +123,7 @@ export async function proxiedUrl(target: string): Promise<string | undefined> {
 }
 
 export async function unproxiedUrl(url: string): Promise<string | undefined> {
+	if (typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__) return;
 	const context = await iconContext;
 	if (!context || !url.startsWith(context.prefix.href)) return;
 	return $scramjet.unrewriteUrl(url, context);

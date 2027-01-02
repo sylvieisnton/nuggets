@@ -12,7 +12,7 @@ export function Glyph(props: GlyphProps): JSX.Element {
 }
 
 type ButtonProps = {
-	part: string;
+	className: string;
 	label: string;
 	action?: () => void;
 	type?: 'button' | 'submit' | 'reset';
@@ -22,7 +22,7 @@ export function Button(props: ButtonProps): JSX.Element {
 	return (
 		<button
 			type={props.type ?? 'button'}
-			class={props.part ? `nuggets-page-${props.part}` : undefined}
+			class={props.className}
 			onClick={() => props.action?.()}
 		>
 			{props.label}

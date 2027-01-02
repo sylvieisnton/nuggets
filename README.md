@@ -2,6 +2,9 @@
 
 A local browser-style web proxy built with SolidJS, TypeScript, SCSS and Vite.
 The production app builds are obfuscated with `@sylvieisnton/merp`.
+Production builds share seeded aliases for internal messages between the
+controller, injected scripts and service worker. Deploy these files together.
+The relay protocol and stored data formats are unchanged.
 
 ## Requirements
 
@@ -15,14 +18,14 @@ bun install --frozen-lockfile
 
 ## Commands
 
-| Command                | Output                                                                                   |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| `bun run build`        | Normal obfuscated app in `dist/`                                                         |
-| `bun run build:static` | Full proxy static build in `dist-static/` (`index.html` plus the obfuscated root worker) |
-| `bun run build:single` | Single-file static build in `dist-single/index.html` and downloadable `nuggets.html`     |
-| `bun run preview`      | Serves `dist/` with Vite preview and the Rin plugin                                      |
-| `bun run routes`       | Prints the active aliased route map                                                      |
-| `bun run dev`          | Vite development server with hot reload and the Rin plugin                               |
+| Command                | Output                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `bun run build`        | Normal obfuscated app in `dist/`                                                     |
+| `bun run build:static` | Full proxy static build in `dist-static/` (only HTML, JS and CSS, each under 5 MB)   |
+| `bun run build:single` | Single-file static build in `dist-single/index.html` and downloadable `nuggets.html` |
+| `bun run preview`      | Serves `dist/` with Vite preview and the Rin plugin                                  |
+| `bun run routes`       | Prints the active aliased route map                                                  |
+| `bun run dev`          | Vite development server with hot reload and the Rin plugin                           |
 
 `bun run preview` serves the normal build from `dist/` and relays Rin traffic at
 an aliased path. It listens on `127.0.0.1:4173` by default. `bun run dev`
@@ -30,13 +33,13 @@ listens on `0.0.0.0:5173` by default so it is reachable from other hosts. Run
 `bun run build` at least once before using `preview`.
 
 The About page downloads the standalone single-file build as `nuggets.html`.
-Run `bun run build:single` to generate it; the normal and static builds copy a
-fresh `dist-single/index.html` into their output as `nuggets.html` when it is
-available. The dev and preview servers generate it on demand.
+Run `bun run build:single` to generate it; the normal build copies a fresh
+`dist-single/index.html` into its output as `nuggets.html` when it is available.
+The static build does not offer this download. The dev and preview servers generate it on demand.
 
 ## Running a relay server for static builds
 
-Static builds are plain HTML and JavaScript files. They need a separate Rin
+Static builds are plain HTML, JavaScript and CSS files. They need a separate Rin
 relay server to provide the relay WebSocket endpoint and the short-lived relay
 credentials. The Rin plugin in Vite provides both.
 
@@ -105,9 +108,8 @@ static.example.com {
 }
 ```
 
-Copy the entire `dist-static/` directory. It contains `index.html`,
-`nuggets.html` when the single-file build is available, and the obfuscated
-worker file with an aliased name.
+Copy the entire `dist-static/` directory. It contains `index.html`, JavaScript
+and CSS. The scripts include the worker, WebAssembly and image data.
 
 ## Relay environment variables
 

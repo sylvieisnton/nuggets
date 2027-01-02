@@ -1,4 +1,5 @@
 import { storage } from './storage';
+import { storageKey } from './storage-key';
 
 function nativeStorage(): Storage | undefined {
 	try {
@@ -10,11 +11,11 @@ function nativeStorage(): Storage | undefined {
 
 export function readSetting(key: string): string | null {
 	const native = nativeStorage();
-	return native ? native.getItem(key) : (storage[key] ?? null);
+	return native ? native.getItem(storageKey(key)) : (storage[key] ?? null);
 }
 
 export function writeSetting(key: string, value: string): void {
 	const native = nativeStorage();
-	if (native) native.setItem(key, value);
+	if (native) native.setItem(storageKey(key), value);
 	else storage[key] = value;
 }

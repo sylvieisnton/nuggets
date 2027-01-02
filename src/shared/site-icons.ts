@@ -1,9 +1,10 @@
 import { decodeImageDataUrl, isImageDataUrl, readImageDataUrl } from './image-data';
 import { proxiedUrl } from '../proxy';
 import { relayFetch } from '../proxy/single/network';
-import { routes } from './routes';
+import { proxyPrefix } from './paths';
 import { hasStartupSettled, startupSettled } from './startup';
 import { storage } from './storage';
+import { storageKey } from './storage-key';
 import { activeTabIsPrivate } from '../tabs/private';
 import { pruneExpired } from './utils';
 
@@ -14,7 +15,7 @@ type SiteIconOptions = { private?: boolean };
 const pending = new Map<string, Promise<string | undefined>>();
 const missLifetime = 300000;
 const retryDelay = 5000;
-const missKey = 'siteIconMisses:v2';
+const missKey = storageKey('siteIconMisses:v2');
 const misses = readMisses();
 const transientMisses = new Map<string, number>();
 const privateMisses = new Map<string, number>();
@@ -185,7 +186,7 @@ async function fetchIcon(origin: string): Promise<{ icon?: string; confirmedMiss
 				if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') continue;
 			} else if (
 				resolved.origin !== location.origin ||
-				!resolved.pathname.startsWith(routes().proxyPrefix)
+				!resolved.pathname.startsWith(proxyPrefix)
 			) {
 				continue;
 			}

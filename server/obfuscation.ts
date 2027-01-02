@@ -2,29 +2,22 @@ import { readFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
-import { transformModules } from '@sylvieisnton/merp';
+import { rewriteWasm, transformModules, type NameMap } from '@sylvieisnton/merp';
+import {
+	dropConsole,
+	obfuscateStrings,
+	obfuscatedName as merpObfuscatedName,
+} from '@sylvieisnton/merp/vite';
+import { parse } from 'acorn';
+import { simple } from 'acorn-walk';
 import type { Plugin } from 'vite';
+import { wordOptions } from './merp.ts';
+import { nuggetsObfuscationOptions } from './obfuscation-options.ts';
 import { obfuscationSeed, publicFiles, routeFile, routeMap, routePath } from './route-map.ts';
-
-const nameCache = new Map<string, string>();
+import { namespaceVendorScript, namespaceVendorWasm, vendorProtocol } from './vendor-protocol.ts';
 
 export function obfuscatedName(key: string): string {
-	const cached = nameCache.get(key);
-	if (cached) return cached;
-	const result = transformModules(
-		{ 'name.js': 'const n = 0;' },
-		{
-			seed: `${obfuscationSeed}:name:${key}`,
-			style: 'hex',
-			renameFiles: false,
-			preservePublicNames: false,
-			escapeCharacters: false,
-		},
-	);
-	const name = result.renames[0]?.obfuscated;
-	if (!name) throw new Error(`merp did not generate a name for ${key}`);
-	nameCache.set(key, name);
-	return name;
+	return merpObfuscatedName(obfuscationSeed, key);
 }
 
 const maxObfuscationWorkers = 4;
@@ -47,7 +40,7 @@ function formatSeconds(milliseconds: number): string {
 function obfuscateInWorker(task: ObfuscationTask): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const worker = new Worker(new URL('./obfuscation-worker.ts', import.meta.url), {
-			workerData: { name: task.name, source: task.source, seed: obfuscationSeed },
+			workerData: { ...task, seed: obfuscationSeed },
 		});
 		worker.once('message', (result: string) => {
 			resolve(result);
@@ -152,9 +145,7 @@ export interface VendorDirectories {
 	readonly controllerDist: string;
 }
 
-export async function runtimeFiles(
-	directories: VendorDirectories,
-): Promise<Map<string, string | Uint8Array>> {
+async function readRuntime(directories: VendorDirectories) {
 	const [scramjet, wasm, controllerApi, controllerInject, controllerSw] = await Promise.all([
 		readFile(join(directories.scramjetDist, 'scramjet.js'), 'utf8'),
 		readFile(join(directories.scramjetDist, 'scramjet.wasm')),
@@ -162,22 +153,116 @@ export async function runtimeFiles(
 		readFile(join(directories.controllerDist, 'controller.inject.js'), 'utf8'),
 		readFile(join(directories.controllerDist, 'controller.sw.js'), 'utf8'),
 	]);
-	const [obfuscatedScramjet, obfuscatedApi, obfuscatedInject, obfuscatedSw] = await obfuscateMany(
-		[
-			{ name: 'scramjet.js', source: rewriteVendorPaths(scramjet) },
-			{ name: 'controller.api.js', source: rewriteVendorPaths(controllerApi) },
-			{ name: 'controller.inject.js', source: rewriteVendorPaths(controllerInject) },
-			{ name: 'controller.sw.js', source: rewriteVendorPaths(controllerSw) },
-		],
-	);
-	return new Map<string, string | Uint8Array>([
-		['/scramjet/scramjet.js', obfuscatedScramjet!],
-		['/scramjet/scramjet.wasm', wasm],
-		['/controller/controller.api.js', obfuscatedApi!],
-		['/controller/controller.inject.js', obfuscatedInject!],
-		['/controller/controller.sw.js', obfuscatedSw!],
-	]);
+	const scripts = {
+		'/scramjet/scramjet.js': rewriteVendorPaths(scramjet),
+		'/controller/controller.api.js': rewriteVendorPaths(controllerApi),
+		'/controller/controller.inject.js': rewriteVendorPaths(controllerInject),
+		'/controller/controller.sw.js': rewriteVendorPaths(controllerSw),
+	};
+	return { scripts, wasm };
 }
+
+async function devRuntime(directories: VendorDirectories) {
+	const { scripts, wasm } = await readRuntime(directories);
+	const tasks = Object.entries(scripts).map(([name, source]) => ({ name, source }));
+	const results = await obfuscateMany(tasks);
+	const files = new Map<string, string | Uint8Array>();
+	tasks.forEach(({ name }, index) => files.set(name, results[index]!));
+	return files.set('/scramjet/scramjet.wasm', wasm);
+}
+
+const sharedRuntimeProperties = [
+	'scramjetConfig',
+	'scramjetPath',
+	'injectScramjet',
+	'loadScramjetWasm',
+	'SCRAMJETCLIENT',
+	'SCRAMJETCLIENTNAME',
+	'SCRAMJET_SCRIPT_URL',
+	'ScramjetClient',
+	'ScramjetFetchHandler',
+	'ScramjetHeaders',
+];
+
+function transformControllerScripts(source: string, nameMap: NameMap): string {
+	const edits: { start: number; end: number; text: string }[] = [];
+	simple(parse(source, { ecmaVersion: 'latest' }), {
+		TemplateLiteral({ quasis }) {
+			const parts = quasis.map((part) => part.value.cooked);
+			if (!/^\s*(document\.querySelectorAll\(|\(\(\)=>\{)/.test(parts[0] ?? '')) return;
+			let marker = '__INTERPOLATION__';
+			while (parts.some((part) => part?.includes(marker))) marker += '_';
+			const { transformed } = transformModules(
+				{ 'embedded.js': parts.join(marker) },
+				{ ...wordOptions(obfuscationSeed), renameLocalProperties: false },
+				{ ...nameMap, bindings: [] },
+			);
+			const rewritten = transformed[0]!.text.split(marker);
+			if (rewritten.length !== parts.length) throw new Error('Invalid controller template');
+			quasis.forEach(({ start, end }, index) => {
+				const text = JSON.stringify(rewritten[index])
+					.slice(1, -1)
+					.replace(/`|\$\{/g, '\\$&');
+				edits.push({ start, end, text });
+			});
+		},
+	});
+	for (const { start, end, text } of edits.sort((a, b) => b.start - a.start)) {
+		source = source.slice(0, start) + text + source.slice(end);
+	}
+	return source;
+}
+
+async function buildRuntime(directories: VendorDirectories) {
+	const { scripts, wasm } = await readRuntime(directories);
+	const rewriteProtocol = vendorProtocol();
+	const productionScripts = Object.fromEntries(
+		Object.entries(scripts).map(([file, source]) => [
+			file,
+			rewriteProtocol(dropConsole(source, 'vendor.js')),
+		]),
+	);
+	const module = new WebAssembly.Module(wasm);
+	const fields = [...WebAssembly.Module.imports(module), ...WebAssembly.Module.exports(module)];
+	const { transformed, nameMap } = transformModules(productionScripts, {
+		...wordOptions(obfuscationSeed),
+		preservePublicNames: false,
+		properties: [
+			...sharedRuntimeProperties,
+			...fields.filter((field) => field.kind === 'function').map((field) => field.name),
+		],
+	});
+	const files = new Map<string, string | Uint8Array>();
+	for (const { filename, text } of transformed) {
+		const script =
+			filename === '/controller/controller.api.js'
+				? transformControllerScripts(text, nameMap)
+				: text;
+		files.set(
+			filename,
+			obfuscateStrings(
+				namespaceVendorScript(script),
+				'/node_modules/vendor.js',
+				nuggetsObfuscationOptions(),
+				obfuscationSeed,
+			),
+		);
+	}
+	files.set('/scramjet/scramjet.wasm', rewriteWasm(namespaceVendorWasm(wasm), nameMap));
+	return { files, nameMap: { ...nameMap, bindings: [] } };
+}
+
+export function vendorRuntime(directories: VendorDirectories) {
+	let runtime: ReturnType<typeof buildRuntime> | undefined;
+	const load = () => (runtime ??= buildRuntime(directories));
+	return {
+		dev: () => devRuntime(directories),
+		files: async () => (await load()).files,
+		nameMap: async () => (await load()).nameMap,
+	};
+}
+
+export type VendorRuntime = ReturnType<typeof vendorRuntime>;
 
 const mimeTypes: Readonly<Record<string, string>> = {
 	avif: 'image/avif',
@@ -189,19 +274,16 @@ const mimeTypes: Readonly<Record<string, string>> = {
 	js: 'text/javascript',
 };
 
-export function aliasedAssets(directories: VendorDirectories): Plugin {
+export function aliasedAssets(vendorRuntime: VendorRuntime): Plugin {
 	let staticMode = false;
 	let publicDir = '';
 	let runtime: Promise<Map<string, string | Uint8Array>> | undefined;
-	const getRuntime = () => (runtime ??= runtimeFiles(directories));
+	const getRuntime = () => (runtime ??= vendorRuntime.dev());
 	return {
 		name: 'nuggets-aliased-assets',
 		enforce: 'post',
 		config() {
 			return {
-				define: {
-					__NUGGETS_ROUTES__: JSON.stringify(routeMap),
-				},
 				build: {
 					copyPublicDir: false,
 					assetsDir: routeMap.assetPrefix.replace(/^\//, '').replace(/\/$/, ''),
@@ -311,7 +393,7 @@ export function aliasedAssets(directories: VendorDirectories): Plugin {
 					}
 				}
 				if (staticMode) return;
-				const runtime = await getRuntime();
+				const runtime = await vendorRuntime.files();
 				for (const file of publicFiles(publicDir)) {
 					let source: string | Uint8Array = await readFile(
 						join(publicDir, file.replace(/^\//, '')),

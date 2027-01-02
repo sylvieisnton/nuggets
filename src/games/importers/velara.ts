@@ -14,7 +14,7 @@ export const catalogUrl = new URL(velaraUrl) + 'data/games.json';
 export class VelaraGames {
 	constructor(private readonly fetch: CatalogFetch) {}
 
-	async rewriteGamesList(): Promise<CatalogGame[]> {
+	async loadCatalogEntries(): Promise<CatalogGame[]> {
 		return readCatalog(this.fetch, {
 			label: 'Velara',
 			url: catalogUrl,

@@ -58,15 +58,13 @@ async function freshSingleFileHtml(root: string): Promise<string | undefined> {
 }
 
 async function updateSingleFileCopies(root: string, source: string): Promise<void> {
-	for (const directory of ['dist', 'dist-static']) {
-		const target = resolve(root, directory);
-		try {
-			await access(target);
-		} catch {
-			continue;
-		}
-		await writeFile(resolve(target, fileName), source);
+	const target = resolve(root, 'dist');
+	try {
+		await access(target);
+	} catch {
+		return;
 	}
+	await writeFile(resolve(target, fileName), source);
 }
 
 async function cacheSingleFileHtml(root: string, source: string): Promise<void> {
@@ -141,6 +139,7 @@ export function htmlDownload(): Plugin {
 	};
 	return {
 		name: 'nuggets-html-download',
+		apply: (_config, { mode }) => mode !== 'static-sw',
 		configResolved(config) {
 			mode = config.mode;
 			root = config.root;

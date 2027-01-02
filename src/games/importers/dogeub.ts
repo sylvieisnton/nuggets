@@ -15,7 +15,7 @@ function pickAsset(assets: unknown): string | undefined {
 export class DogeUBGames {
 	constructor(private readonly fetch: CatalogFetch) {}
 
-	async rewriteGamesList(): Promise<CatalogGame[]> {
+	async loadCatalogEntries(): Promise<CatalogGame[]> {
 		return readCatalog(this.fetch, {
 			label: 'DogeUB',
 			url: catalogUrl,

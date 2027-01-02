@@ -125,7 +125,7 @@ async function withTimeout<T>(promise: Promise<T>, source: string): Promise<T> {
 export class ImportedGames {
 	constructor(private readonly fetch: CatalogFetch) {}
 
-	async fetchGamesList(
+	async loadCatalogEntries(
 		sources: readonly ImportedSource[] = sourceRegistry.map(({ id }) => id),
 	): Promise<ImportResult> {
 		const selected = new Set(sources);
@@ -134,7 +134,7 @@ export class ImportedGames {
 			.map(({ id, importer }) => ({ name: id, importer: new importer(this.fetch) }));
 		if (!active.length) return { games: [], complete: true };
 		const results = await Promise.allSettled(
-			active.map(({ name, importer }) => withTimeout(importer.rewriteGamesList(), name)),
+			active.map(({ name, importer }) => withTimeout(importer.loadCatalogEntries(), name)),
 		);
 		const candidates: ImportedGame[] = [];
 		let fulfilled = 0;

@@ -1,4 +1,5 @@
 import type { ScramjetClient } from '@mercuryworkshop/scramjet';
+import { productionEngineNamespace } from '../shared/engine.ts';
 import { pageFunction } from './page-realm.ts';
 
 type IconLink = { rel: string; href: string | null };
@@ -54,6 +55,7 @@ type PageLinkWatcher = {
 };
 
 function createPageLinkWatcher(client: ScramjetClient, onChange: () => void): PageLinkWatcher {
+	const namespace = import.meta.env.PROD ? productionEngineNamespace : 'scramjet';
 	const install = pageFunction<[ScramjetClient, () => void], PageLinkWatcher>(
 		client,
 		['client', 'onChange'],
@@ -97,7 +99,7 @@ return {
 			subtree: true,
 			childList: true,
 			attributes: true,
-			attributeFilter: ["rel", "href", "scramjet-attr-href"],
+			attributeFilter: ["rel", "href", "${namespace}-attr-href"],
 		});
 	},
 	disconnect() {

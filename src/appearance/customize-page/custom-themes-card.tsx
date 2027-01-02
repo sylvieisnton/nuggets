@@ -64,7 +64,7 @@ export function CustomThemesCard(props: CustomThemesCardProps): JSX.Element {
 					Export custom themes
 				</button>
 				<Button
-					part="button"
+					className="nuggets-page-button"
 					label="Import themes"
 					action={() => props.refs.importInput.click()}
 				/>
@@ -147,7 +147,11 @@ export function CustomThemesCard(props: CustomThemesCardProps): JSX.Element {
 					/>
 				</ThemeField>
 				<div class="nuggets-page-custom-theme-actions">
-					<Button part="primary" label="Save custom theme" action={props.onSave} />
+					<Button
+						className="nuggets-page-primary"
+						label="Save custom theme"
+						action={props.onSave}
+					/>
 					<p class="nuggets-page-custom-theme-status" role="status" aria-live="polite">
 						{props.status()}
 					</p>

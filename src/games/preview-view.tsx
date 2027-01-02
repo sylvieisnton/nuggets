@@ -2,7 +2,7 @@ import { Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 export type PreviewState =
-	{ kind: 'initials'; text: string } | { kind: 'image'; src: string; part: string };
+	{ kind: 'initials'; text: string } | { kind: 'image'; src: string; className: string };
 
 type GamePreviewProps = {
 	state: () => PreviewState;
@@ -22,7 +22,7 @@ export function GamePreviewView(props: GamePreviewProps): JSX.Element {
 			when={image()}
 			fallback={<span class="nuggets-page-games-preview-initials">{initials()}</span>}
 		>
-			{(image) => <img class={`nuggets-page-${image().part}`} alt="" src={image().src} />}
+			{(image) => <img class={image().className} alt="" src={image().src} />}
 		</Show>
 	);
 }

@@ -48,7 +48,7 @@ type SettingsViewProps = {
 	actions: Actions;
 	refresh: () => void;
 	groups: { title: string; fields: Setting[] }[];
-	proxy: boolean;
+	showRelay: boolean;
 	cloak: HTMLElement | undefined;
 	tools: readonly (typeof dataTools)[number][];
 };
@@ -178,7 +178,7 @@ function SettingsView(props: SettingsViewProps) {
 						)}
 					</For>
 				),
-				proxy: () => (props.proxy ? <ProxyCard /> : null),
+				proxy: () => (props.showRelay ? <ProxyCard /> : null),
 				privacy: () => props.cloak,
 				data: () => (
 					<Show when={props.tools.length}>
@@ -214,7 +214,7 @@ function SettingsView(props: SettingsViewProps) {
 					</Show>
 				),
 			})}
-			{!props.groups.length && !props.proxy && !props.cloak && !props.tools.length ? (
+			{!props.groups.length && !props.showRelay && !props.cloak && !props.tools.length ? (
 				<Empty symbol="search" title="No matching settings" />
 			) : null}
 			<Show when={prompt() === 'clear'}>
@@ -258,7 +258,7 @@ export function renderSettings(
 					actions={actions}
 					refresh={refresh}
 					groups={groups}
-					proxy={proxyMatchesQuery(query)}
+					showRelay={proxyMatchesQuery(query)}
 					cloak={cloak}
 					tools={tools}
 				/>

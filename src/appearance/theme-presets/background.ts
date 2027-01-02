@@ -1,4 +1,3 @@
-import { bundledAsset } from '../../shared/bundled-asset';
 import type { ThemeLook } from './types';
 
 export const backgroundModes = ['Default', 'Custom', 'Solid color'] as const;
@@ -43,7 +42,7 @@ export function themeBackground(
 	color = theme.background.color,
 ): string {
 	const { image, overlay } = theme.background;
-	const escaped = (image && bundledAsset(image))?.replace(
+	const escaped = image?.replace(
 		/["\\\n\r\f]/g,
 		(character) => `\\${character.charCodeAt(0).toString(16)} `,
 	);

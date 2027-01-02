@@ -63,12 +63,12 @@ export function ThemeItem(props: {
 		showContextMenu(event.currentTarget, event, entries);
 	}
 
-	function ActionButton(action: { id: string; label: string; run: () => void }): JSX.Element {
+	function ActionButton(action: { action: string; label: string; run: () => void }): JSX.Element {
 		return (
 			<button
 				type="button"
 				class="nuggets-page-theme-action"
-				data-action={action.id}
+				data-action={action.action}
 				data-theme={props.theme.name}
 				aria-label={`${action.label} ${props.theme.name}`}
 				onClick={() => action.run()}
@@ -95,11 +95,11 @@ export function ThemeItem(props: {
 					when={!props.active}
 					fallback={<span class="nuggets-page-theme-badge">Active</span>}
 				>
-					<ActionButton id="use" label="Use" run={props.onUse} />
+					<ActionButton action="use" label="Use" run={props.onUse} />
 				</Show>
-				<ActionButton id="edit" label="Edit" run={props.onEdit} />
-				<ActionButton id="export" label="Export" run={props.onExport} />
-				<ActionButton id="delete" label="Delete" run={props.onDelete} />
+				<ActionButton action="edit" label="Edit" run={props.onEdit} />
+				<ActionButton action="export" label="Export" run={props.onExport} />
+				<ActionButton action="delete" label="Delete" run={props.onDelete} />
 			</div>
 		</div>
 	);

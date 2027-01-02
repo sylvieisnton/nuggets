@@ -1,6 +1,33 @@
+import { storageSalt } from './build-secrets';
+import { settingName, storageKey } from './storage-key';
+
+function renamedStorage(native: Storage): Record<string, string> {
+	const read = (name: string | symbol) =>
+		typeof name === 'string' ? (native.getItem(storageKey(name)) ?? undefined) : undefined;
+	return new Proxy<Record<string, string>>(Object.create(null), {
+		get: (_target, name) => read(name),
+		has: (_target, name) => read(name) !== undefined,
+		set: (_target, name: string, value) => {
+			native.setItem(storageKey(name), String(value));
+			return true;
+		},
+		deleteProperty: (_target, name: string) => {
+			native.removeItem(storageKey(name));
+			return true;
+		},
+		ownKeys: () => Object.keys(native).flatMap((key) => settingName(key) ?? []),
+		getOwnPropertyDescriptor: (_target, name) => {
+			const value = read(name);
+			return value === undefined
+				? undefined
+				: { value, writable: true, enumerable: true, configurable: true };
+		},
+	});
+}
+
 function openStorage(): Record<string, string> {
 	try {
-		return window.localStorage;
+		return storageSalt ? renamedStorage(window.localStorage) : window.localStorage;
 	} catch {
 		return Object.create(null);
 	}

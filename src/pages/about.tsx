@@ -28,8 +28,8 @@ function diagnostics() {
 	].join('\n');
 }
 
-function singleFileBuild(): boolean {
-	return typeof __NUGGETS_SINGLE__ !== 'undefined' && __NUGGETS_SINGLE__;
+function staticBuild(): boolean {
+	return typeof __NUGGETS_STATIC__ !== 'undefined' && __NUGGETS_STATIC__;
 }
 
 function copyDiagnostics() {
@@ -100,7 +100,7 @@ function AboutPage(props: { actions: Actions }): JSX.Element {
 						url="https://github.com/sylvieisnton/nuggets"
 					/>
 				</FieldRow>
-				{!singleFileBuild() ? (
+				{!staticBuild() ? (
 					<FieldRow
 						tag="div"
 						label="HTML file"

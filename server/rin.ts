@@ -20,11 +20,11 @@ export function rinDirectory(mode: string): string {
 	return process.env.NUGGETS_RIN_DIR ?? join(cache, 'nuggets', 'rin', mode);
 }
 
-export function rinCorsMiddleware(shared = sharedHost) {
+export function rinCorsMiddleware(shared?: string) {
 	return (request: IncomingMessage, response: ServerResponse, next: () => void): void => {
 		if (
 			request.url?.split('?', 1)[0] === routeMap.relayConfig &&
-			isAllowedHost(request, shared)
+			isAllowedHost(request, shared ?? sharedHost())
 		) {
 			response.setHeader('access-control-allow-origin', '*');
 			response.setHeader('vary', 'Origin');
@@ -33,12 +33,12 @@ export function rinCorsMiddleware(shared = sharedHost) {
 	};
 }
 
-export function rinOptions(directory: string, shared = sharedHost): RinPluginOptions {
+export function rinOptions(directory: string, shared?: string): RinPluginOptions {
 	return {
 		directory,
 		path: routeMap.relay,
 		credentialsPath: routeMap.relayConfig,
-		authorize: (request) => isAllowedHost(request, shared),
+		authorize: (request) => isAllowedHost(request, shared ?? sharedHost()),
 		allow: allowedDestinations,
 		lifetimeSeconds: tokenLifetimeSeconds,
 		audience: 'nuggets',

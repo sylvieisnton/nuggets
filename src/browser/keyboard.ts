@@ -99,7 +99,7 @@ export const shortcutGroups: readonly ShortcutGroup[] = [
 ];
 
 function selectTabAction(key: string): SelectTabAction | undefined {
-	return selectTabActions.find((action) => action === `select-tab-${key}`);
+	return /^[1-9]$/.test(key) ? selectTabActions[Number(key) - 1] : undefined;
 }
 
 export function isMacPlatform(

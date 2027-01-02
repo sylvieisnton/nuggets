@@ -1,3 +1,4 @@
+import { scrambleText } from '../../shared/text-scramble';
 import { engines } from '../../browser/address';
 import { storage } from '../../shared/storage';
 import {
@@ -58,7 +59,7 @@ export const settings: { title: string; fields: Setting[] }[] = [
 export function focusAction(parent: HTMLElement, label: string) {
 	const target = Array.from(
 		parent.querySelectorAll<HTMLButtonElement>('.nuggets-page-button'),
-	).find((item) => item.textContent === label);
+	).find((item) => item.textContent === label || item.textContent === scrambleText(label));
 	target?.focus();
 }
 

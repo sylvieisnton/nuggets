@@ -9,9 +9,10 @@ declare const self: ServiceWorkerGlobalScope & {
 	};
 };
 
-import { claimMessage, routePath } from '../../shared/routes.ts';
+import { controllerWorkerPath } from '../../shared/paths.ts';
+import { claimMessage } from '../../shared/routes.ts';
 
-if (!__PROXY_SCRIPTS__) importScripts(routePath('/controller/controller.sw.js'));
+if (!__PROXY_SCRIPTS__) importScripts(controllerWorkerPath);
 
 self.addEventListener('fetch', (event) => {
 	const url = new URL(event.request.url);

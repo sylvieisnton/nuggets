@@ -153,7 +153,11 @@ export function EditBookmarkDialog(props: {
 						maxlength={MAX_FOLDER_PATH_LENGTH}
 					/>
 				</label>
-				<Button part="button" label="Create folder" action={createFolder} />
+				<Button
+					className="nuggets-page-button"
+					label="Create folder"
+					action={createFolder}
+				/>
 			</details>
 		</Prompt>
 	);
@@ -293,7 +297,11 @@ export function AddToFolderDialog(props: {
 				</label>
 			) : null}
 			{current() ? (
-				<Button part="button" label="Remove from folder" action={() => choose(undefined)} />
+				<Button
+					className="nuggets-page-button"
+					label="Remove from folder"
+					action={() => choose(undefined)}
+				/>
 			) : null}
 		</Prompt>
 	);

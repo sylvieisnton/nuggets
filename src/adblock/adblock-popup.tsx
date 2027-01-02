@@ -246,6 +246,7 @@ function mountAdblockPopup(panel: HTMLElement, isDestroyed: () => boolean): Site
 
 const adblockPopup = createSitePopupController({
 	id: 'adblock-popup',
+	className: 'adblock-popup',
 	label: 'Adblock',
 	mount: mountAdblockPopup,
 });

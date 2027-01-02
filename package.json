@@ -13,12 +13,13 @@
 		"build": "vite build",
 		"build:static": "vite build --mode static-sw",
 		"build:single": "vite build --mode static-single",
+		"build:all": "bun run build && bun run build:static && bun run build:single",
 		"routes": "bun -e \"import { routeMap } from './server/route-map.ts'; console.log(JSON.stringify(routeMap, null, 2))\"",
 		"preview": "bun --bun vite preview",
 		"start": "bun run preview",
 		"typecheck": "tsc --noEmit && tsc -p src/proxy/worker",
 		"test": "bun test",
-		"format:check": "prettier --check package.json tsconfig.json vite.config.ts server src tests index.html README.md"
+		"format:check": "prettier --check package.json tsconfig.json vite.config.ts server src index.html README.md"
 	},
 	"dependencies": {
 		"@fontsource-variable/inter": "^5.3.2",
@@ -26,7 +27,6 @@
 		"@mercuryworkshop/scramjet": "https://github.com/MercuryWorkshop/scramjet/releases/download/latest/mercuryworkshop-scramjet-3.0.0-alpha.1.tgz",
 		"@mercuryworkshop/scramjet-controller": "https://github.com/MercuryWorkshop/scramjet/releases/download/latest/mercuryworkshop-scramjet-controller-0.2.0-alpha.1.tgz",
 		"@solidjs/web": "^2.0.6",
-		"@sylvieisnton/merp": "0.2.0",
 		"@sylvieisnton/rin": "0.2.0",
 		"@sylvieisnton/rin-transport": "0.1.0",
 		"acorn": "^8.19.2",
@@ -39,6 +39,7 @@
 		"@babel/core": "^8.1.9",
 		"@happy-dom/global-registrator": "^21.0.4",
 		"@solidjs/vite-plugin": "^3.0.1",
+		"@sylvieisnton/merp": "https://github.com/sylvieisnton/merp/releases/download/v0.2.0/sylvieisnton-merp-0.2.0.tgz",
 		"@types/bun": "^1.5.0",
 		"prettier": "^3.10.3",
 		"sass-embedded": "^2.3.0",

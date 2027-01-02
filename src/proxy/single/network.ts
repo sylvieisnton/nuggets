@@ -12,7 +12,7 @@ let client: Promise<RinClient> | undefined;
 
 export function relayClient(): Promise<RinClient> {
 	client ??= Promise.all([import('@sylvieisnton/rin-transport'), rinOptions()])
-		.then(async ([{ RinClient }, options]) => {
+		.then(async ([{ default: RinClient }, options]) => {
 			const transport = new RinClient(options);
 			try {
 				await transport.init();

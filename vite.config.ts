@@ -1,16 +1,18 @@
 import { controllerPath } from '@mercuryworkshop/scramjet-controller/path';
 import { scramjetPath } from '@mercuryworkshop/scramjet/path';
 import { resolve } from 'node:path';
+import { merp } from '@sylvieisnton/merp/vite';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { clientPaths } from './server/client-paths.ts';
 import { gatePlugin } from './server/gate-plugin.ts';
 import { htmlDownload } from './server/html-download.ts';
-import { obfuscateChunks } from './server/merp.ts';
-import { aliasedAssets, obfuscatedName } from './server/obfuscation.ts';
+import { nuggetsMerpOptions } from './server/obfuscation-options.ts';
+import { aliasedAssets, obfuscatedName, vendorRuntime } from './server/obfuscation.ts';
 import { proxyWorker } from './server/proxy-worker.ts';
 import { loopback } from './server/origin.ts';
 import { rinDirectory, rinOptions, rinPlugins } from './server/rin.ts';
-import { obfuscationSeed, routeMap } from './server/route-map.ts';
+import { routeMap } from './server/route-map.ts';
 import { staticBuild } from './server/static-build.ts';
 
 const defaultRelayUrl = 'https://nugget.ing/';
@@ -95,41 +97,45 @@ function modeOptions(mode: string) {
 
 const obfuscatedAssets = routeMap.assetPrefix.replace(/^\//, '').replace(/\/$/, '');
 
-export default defineConfig(({ command, isPreview, mode }) => ({
-	define: {
-		__NUGGETS_ROUTES__: JSON.stringify(routeMap),
-	},
-	worker: {
-		plugins: () => [obfuscateChunks(obfuscationSeed)],
-		rolldownOptions: {
-			output: {
-				entryFileNames: (chunk) =>
-					`${obfuscatedAssets}/${obfuscatedName(`chunk:${chunk.name}`)}-[hash].js`,
-				chunkFileNames: (chunk) =>
-					`${obfuscatedAssets}/${obfuscatedName(`chunk:${chunk.name}`)}-[hash].js`,
-				assetFileNames: (asset) =>
-					`${obfuscatedAssets}/${obfuscatedName(`asset:${asset.name ?? 'asset'}`)}-[hash][extname]`,
+export default defineConfig(({ command, isPreview, mode }) => {
+	const runtime = vendorRuntime({ scramjetDist, controllerDist });
+	const nameMap = mode === 'static-single' ? undefined : runtime.nameMap;
+	const buildMode = modeOptions(mode);
+	const relayUrl = JSON.parse(buildMode.define.__NUGGETS_RELAY_URL__) as string;
+	return {
+		worker: {
+			plugins: () => [clientPaths(), merp(nuggetsMerpOptions(relayUrl, { nameMap }))],
+			rolldownOptions: {
+				output: {
+					entryFileNames: (chunk) =>
+						`${obfuscatedAssets}/${obfuscatedName(`chunk:${chunk.name}`)}-[hash].js`,
+					chunkFileNames: (chunk) =>
+						`${obfuscatedAssets}/${obfuscatedName(`chunk:${chunk.name}`)}-[hash].js`,
+					assetFileNames: (asset) =>
+						`${obfuscatedAssets}/${obfuscatedName(`asset:${asset.name ?? 'asset'}`)}-[hash][extname]`,
+				},
 			},
 		},
-	},
-	plugins: [
-		{ name: 'nuggets-build-mode', config: (_config, { mode }) => modeOptions(mode) },
-		normalBuild(gatePlugin()),
-		solid(),
-		obfuscateChunks(obfuscationSeed),
-		aliasedAssets({ scramjetDist, controllerDist }),
-		staticBuild({ single: false, scramjetDist, controllerDist }),
-		staticBuild({ single: true, scramjetDist, controllerDist }),
-		htmlDownload(),
-		normalBuild(proxyWorker()),
-		command === 'serve' &&
-			!isStatic(mode) &&
-			rinPlugins(rinOptions(rinDirectory(isPreview ? 'preview' : 'dev'))),
-	],
-	build: {
-		copyPublicDir: false,
-		minify: 'esbuild',
-	},
-	server: serverOptions,
-	preview: previewOptions,
-}));
+		plugins: [
+			{ name: 'nuggets-build-mode', config: () => buildMode },
+			normalBuild(gatePlugin()),
+			clientPaths(),
+			merp(nuggetsMerpOptions(relayUrl, { nameMap })),
+			solid(),
+			aliasedAssets(runtime),
+			staticBuild({ single: false, runtime }),
+			staticBuild({ single: true, runtime }),
+			htmlDownload(),
+			normalBuild(proxyWorker(nameMap)),
+			command === 'serve' &&
+				!isStatic(mode) &&
+				rinPlugins(rinOptions(rinDirectory(isPreview ? 'preview' : 'dev'))),
+		],
+		build: {
+			copyPublicDir: false,
+			minify: 'esbuild',
+		},
+		server: serverOptions,
+		preview: previewOptions,
+	};
+});

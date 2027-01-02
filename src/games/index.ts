@@ -13,7 +13,7 @@ export class GamesCatalog {
 
 	async fetchAllImportedGamesList(): Promise<ImportResult> {
 		this.importedGames ??= this.importer
-			.fetchGamesList()
+			.loadCatalogEntries()
 			.then(({ games, complete }) => ({
 				games: games.sort((a, b) => a.name.localeCompare(b.name)),
 				complete,
@@ -30,7 +30,7 @@ export class GamesCatalog {
 		return { games: games.filter((game) => !existingIds.has(game.id)), complete };
 	}
 
-	async fetchGamesList(): Promise<GameEntry[]> {
+	async loadCatalogEntries(): Promise<GameEntry[]> {
 		return (await this.fetchAllImportedGamesList()).games;
 	}
 }

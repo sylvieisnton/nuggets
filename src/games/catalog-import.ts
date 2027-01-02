@@ -24,7 +24,7 @@ export async function importCatalog(
 			return fetchImpl ? fetchImpl(input, init) : fetch(input, init);
 		};
 		const catalog = new ImportedGames(createCatalogFetch(request.fallbacks, fetchCatalog));
-		const { games, complete } = await catalog.fetchGamesList(request.sources);
+		const { games, complete } = await catalog.loadCatalogEntries(request.sources);
 		return {
 			games: games
 				.filter((game) => !existingIds.has(game.id))

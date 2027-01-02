@@ -109,8 +109,12 @@ function BlockedHostsRow(): JSX.Element {
 				spellcheck="false"
 			/>
 			<div class="nuggets-page-proxy-actions">
-				<Button part="button" label="Save blocked hosts" action={save} />
-				<Button part="button" label="Reset blocked hosts" action={reset} />
+				<Button className="nuggets-page-button" label="Save blocked hosts" action={save} />
+				<Button
+					className="nuggets-page-button"
+					label="Reset blocked hosts"
+					action={reset}
+				/>
 			</div>
 			<p class="nuggets-page-hint" role="status" aria-live="polite">
 				{status()}
@@ -194,8 +198,12 @@ function CustomFiltersRow(): JSX.Element {
 				spellcheck="false"
 			/>
 			<div class="nuggets-page-adblock-actions">
-				<Button part="button" label="Save custom filters" action={save} />
-				<Button part="button" label="Reset custom filters" action={reset} />
+				<Button className="nuggets-page-button" label="Save custom filters" action={save} />
+				<Button
+					className="nuggets-page-button"
+					label="Reset custom filters"
+					action={reset}
+				/>
 			</div>
 			<p class="nuggets-page-hint" role="status" aria-live="polite">
 				{status()}
@@ -260,7 +268,7 @@ function AdblockCard(): JSX.Element {
 			</For>
 			<div class="nuggets-page-adblock-actions">
 				<Button
-					part="button"
+					className="nuggets-page-button"
 					label="Update filter lists"
 					action={() => void updateAdblockLists()}
 				/>

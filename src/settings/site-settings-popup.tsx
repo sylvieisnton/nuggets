@@ -239,6 +239,7 @@ function mountSiteSettingsPopup(panel: HTMLElement, isDestroyed: () => boolean):
 
 const siteSettingsPopup = createSitePopupController({
 	id: 'site-settings-popup',
+	className: 'site-settings-popup',
 	label: 'Site settings',
 	mount: mountSiteSettingsPopup,
 });

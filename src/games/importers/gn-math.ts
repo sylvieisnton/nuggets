@@ -13,7 +13,7 @@ function resolveCatalogUrl(url: string): string {
 export class GnMathGames {
 	constructor(private readonly fetch: CatalogFetch) {}
 
-	async rewriteGamesList(): Promise<CatalogGame[]> {
+	async loadCatalogEntries(): Promise<CatalogGame[]> {
 		return readCatalog(this.fetch, {
 			label: 'GN-Math',
 			url: catalogUrl,

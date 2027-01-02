@@ -1,5 +1,5 @@
 import { internalRoute, internalUrl, isInternalUrl } from '../pages/routes';
-import { bundledAsset } from '../shared/bundled-asset';
+import { bingIcon, braveIcon, duckDuckGoIcon, googleIcon } from '../shared/paths';
 import { storage } from '../shared/storage';
 
 export const customEnginesKey = 'customEngines';
@@ -12,22 +12,22 @@ const builtInDescriptors = [
 	{
 		name: 'Bing',
 		template: 'https://www.bing.com/search?q=%s',
-		icon: bundledAsset('/engines/bing.png'),
+		icon: bingIcon,
 	},
 	{
 		name: 'Google',
 		template: 'https://www.google.com/search?q=%s',
-		icon: bundledAsset('/engines/google.png'),
+		icon: googleIcon,
 	},
 	{
 		name: 'DuckDuckGo',
 		template: 'https://duckduckgo.com/?q=%s',
-		icon: bundledAsset('/engines/duckduckgo.png'),
+		icon: duckDuckGoIcon,
 	},
 	{
 		name: 'Brave',
 		template: 'https://search.brave.com/search?q=%s',
-		icon: bundledAsset('/engines/brave.svg'),
+		icon: braveIcon,
 	},
 ] as const;
 

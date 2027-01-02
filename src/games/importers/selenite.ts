@@ -14,7 +14,7 @@ export const catalogUrl = new URL('resources/games.json', seleniteUrl).href;
 export class SeleniteGames {
 	constructor(private readonly fetch: CatalogFetch) {}
 
-	async rewriteGamesList(): Promise<CatalogGame[]> {
+	async loadCatalogEntries(): Promise<CatalogGame[]> {
 		return readCatalog(this.fetch, {
 			label: 'Selenite',
 			url: catalogUrl,

@@ -14,7 +14,7 @@ export const catalogUrl = new URL('js/json/g.json', truffledUrl).href;
 export class TruffledGames {
 	constructor(private readonly fetch: CatalogFetch) {}
 
-	async rewriteGamesList(): Promise<CatalogGame[]> {
+	async loadCatalogEntries(): Promise<CatalogGame[]> {
 		return readCatalog(this.fetch, {
 			label: 'Truffled',
 			url: catalogUrl,

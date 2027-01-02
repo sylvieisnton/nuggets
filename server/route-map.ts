@@ -40,7 +40,7 @@ export function publicFiles(directory = publicDirectory): string[] {
 	return files.sort();
 }
 
-function generatedNames(keys: readonly string[], scope: string): Map<string, string> {
+export function generatedNames(keys: readonly string[], scope: string): Map<string, string> {
 	if (keys.length === 0) return new Map();
 	const source = `(() => { ${keys
 		.map((_, index) => `const n${index} = ${index};`)
@@ -49,7 +49,7 @@ function generatedNames(keys: readonly string[], scope: string): Map<string, str
 		{ [`${scope}.js`]: source },
 		{
 			seed: `${obfuscationSeed}:${scope}`,
-			style: 'hex',
+			style: 'word',
 			renameFiles: false,
 			preservePublicNames: false,
 			escapeCharacters: false,

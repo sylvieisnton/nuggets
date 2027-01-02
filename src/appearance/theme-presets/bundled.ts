@@ -1,3 +1,4 @@
+import { defaultBackground, meemawBackground } from '../../shared/paths';
 import { accentTextColor, deriveChrome } from './color';
 import { resolveLooks } from './looks';
 import type { ThemeChrome, ThemeDefinition, ThemeLook, ThemeLookData } from './types';
@@ -19,7 +20,7 @@ const includedThemes = {
 		name: 'Nuggets',
 		dark: {
 			background: {
-				image: '/backgrounds/nuggets.jpeg',
+				image: defaultBackground,
 				color: '#11131d',
 				overlay: 'linear-gradient(180deg, #0c0d1500 52%, #0c0d154f)',
 			},
@@ -77,7 +78,7 @@ const includedThemes = {
 		name: 'MeeMaw',
 		dark: {
 			background: {
-				image: '/backgrounds/meemaw.avif',
+				image: meemawBackground,
 				color: '#202c72',
 				overlay: 'linear-gradient(180deg, #202c7200 52%, #0c0d154f)',
 			},

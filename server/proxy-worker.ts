@@ -2,9 +2,12 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { merp } from '@sylvieisnton/merp/vite';
 import { build, type Plugin } from 'vite';
-import { obfuscateChunks } from './merp.ts';
-import { obfuscationSeed, routeFile, routeMap, routePath } from './route-map.ts';
+import { clientPaths } from './client-paths.ts';
+import type { VendorRuntime } from './obfuscation.ts';
+import { nuggetsMerpOptions } from './obfuscation-options.ts';
+import { routeFile, routeMap, routePath } from './route-map.ts';
 
 const WORKER_FILE = 'proxy-sw.js';
 const entry = fileURLToPath(new URL('../src/proxy/worker/index.ts', import.meta.url));
@@ -14,6 +17,7 @@ export interface ProxyWorkerOptions {
 	readonly assets: readonly string[];
 	readonly version: string;
 	readonly scripts?: Readonly<Record<string, string>>;
+	readonly nameMap?: VendorRuntime['nameMap'];
 }
 
 export async function buildProxyWorker(options: ProxyWorkerOptions): Promise<string> {
@@ -22,13 +26,35 @@ export async function buildProxyWorker(options: ProxyWorkerOptions): Promise<str
 		envDir: false,
 		publicDir: false,
 		logLevel: 'warn',
-		plugins: [obfuscateChunks(obfuscationSeed)],
+		plugins: [
+			clientPaths(),
+			merp(
+				nuggetsMerpOptions('', {
+					nameMap: options.nameMap,
+					preservePublicNames: options.dev,
+					...(options.dev
+						? {
+								blockedWords: [],
+								blockedProperties: [],
+								excludedNames: [],
+								encodedIdentifiers: {},
+								hideProxy: false,
+								stripConsole: false,
+								renameClasses: false,
+								scrambleCssContent: false,
+								domNames: undefined,
+								cssReplacements: [],
+								virtualModules: {},
+							}
+						: {}),
+				}),
+			),
+		],
 		define: {
 			__DEV__: JSON.stringify(options.dev),
 			__SHELL_ASSETS__: JSON.stringify(options.assets),
 			__SHELL_VERSION__: JSON.stringify(options.version),
 			__PROXY_SCRIPTS__: JSON.stringify(options.scripts ?? null),
-			__NUGGETS_ROUTES__: JSON.stringify(routeMap),
 		},
 		build: {
 			write: false,
@@ -67,7 +93,7 @@ export async function readPublicFiles(directory: string): Promise<Map<string, Ui
 	return files;
 }
 
-export function proxyWorker(): Plugin {
+export function proxyWorker(nameMap?: VendorRuntime['nameMap']): Plugin {
 	let publicDir = '';
 	return {
 		name: 'nuggets-proxy-worker',
@@ -109,6 +135,7 @@ export function proxyWorker(): Plugin {
 					.sort();
 				const source = await buildProxyWorker({
 					dev: false,
+					nameMap,
 					assets,
 					version: shellVersion(files),
 				});

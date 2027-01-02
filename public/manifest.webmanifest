@@ -1,7 +1,7 @@
 {
 	"name": "Nuggets",
 	"short_name": "Nuggets",
-	"description": "A local browser-style web proxy.",
+	"description": "Im nuggeting",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",

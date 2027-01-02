@@ -1,5 +1,5 @@
 import { leaveConfirmKey } from '../leave-guard';
-import { bundledAsset } from '../../shared/bundled-asset';
+import { canvasIcon, classroomIcon, docsIcon } from '../../shared/paths';
 import { isStoredImageDataUrl } from '../../shared/image-data';
 import { storage } from '../../shared/storage';
 
@@ -43,9 +43,9 @@ export type CloakPreset = {
 };
 
 export const cloakPresets: readonly CloakPreset[] = [
-	{ id: 'docs', label: 'Google Docs', src: bundledAsset('/cloak/docs.png') },
-	{ id: 'class', label: 'Google Classroom', src: bundledAsset('/cloak/class.png') },
-	{ id: 'canvas', label: 'Canvas', src: bundledAsset('/cloak/canvas.png') },
+	{ id: 'docs', label: 'Google Docs', src: docsIcon },
+	{ id: 'class', label: 'Google Classroom', src: classroomIcon },
+	{ id: 'canvas', label: 'Canvas', src: canvasIcon },
 ];
 
 export const cloakKeywords =

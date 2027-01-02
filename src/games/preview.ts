@@ -6,6 +6,9 @@ import type { PreviewState } from './preview-view';
 import type { GameCard } from './ui';
 import { gameHue, gameInitials } from './card';
 
+const imageClass = 'nuggets-page-games-preview-image';
+const iconClass = 'nuggets-page-games-preview-icon';
+
 const maxPreviewRequests = 4;
 const queued = new Set<() => Promise<void>>();
 let inFlight = 0;
@@ -85,7 +88,7 @@ export function createGamePreview(
 		return isCurrent(gen) && intersectsViewport(element, gridElement);
 	};
 
-	async function paint(gen: number, source: string | undefined, part: string) {
+	async function paint(gen: number, source: string | undefined, className: string) {
 		if (!source || !isCurrent(gen)) return false;
 		const image = document.createElement('img');
 		image.alt = '';
@@ -96,7 +99,7 @@ export function createGamePreview(
 			return false;
 		}
 		if (!isCurrent(gen)) return false;
-		setState({ kind: 'image', src: source, part });
+		setState({ kind: 'image', src: source, className });
 		return true;
 	}
 
@@ -108,7 +111,7 @@ export function createGamePreview(
 		try {
 			if (current.image) {
 				const cover = await loadCatalogImage(current.image, () => mayLoad(gen));
-				if (await paint(gen, cover, 'games-preview-image')) {
+				if (await paint(gen, cover, imageClass)) {
 					if (gen === generation) artworkLoaded = true;
 					return;
 				}
@@ -118,7 +121,7 @@ export function createGamePreview(
 				const painted = await paint(
 					gen,
 					await siteIcon(current.url, { private: previewIsPrivate() }),
-					'games-preview-icon',
+					iconClass,
 				);
 				if (gen === generation) iconLoaded = painted;
 			}
@@ -126,7 +129,7 @@ export function createGamePreview(
 				const painted = await paint(
 					gen,
 					await loadGamePreviewImage(current.url, () => mayLoad(gen)),
-					'games-preview-image',
+					imageClass,
 				);
 				if (gen === generation) artworkLoaded = painted;
 			}

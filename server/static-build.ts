@@ -1,12 +1,14 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { merp } from '@sylvieisnton/merp/vite';
 import { build, type Plugin } from 'vite';
-import { obfuscateChunks } from './merp.ts';
-import { runtimeFiles } from './obfuscation.ts';
+import { clientPaths } from './client-paths.ts';
+import { obfuscatedName, type VendorRuntime } from './obfuscation.ts';
+import { nuggetsMerpOptions } from './obfuscation-options.ts';
 import { buildProxyWorker, readPublicFiles, shellVersion } from './proxy-worker.ts';
-import { obfuscationSeed, routeFile, routePath } from './route-map.ts';
+import { routeFile, routePath } from './route-map.ts';
 
-const assetModule = fileURLToPath(new URL('../src/shared/static-assets.ts', import.meta.url));
 const runtimeModule = fileURLToPath(
 	new URL('../src/proxy/index/static-runtime.ts', import.meta.url),
 );
@@ -17,6 +19,7 @@ const frameRuntimeModule = fileURLToPath(
 const frameRuntimeEntry = fileURLToPath(
 	new URL('../src/proxy/single/runtime/index.ts', import.meta.url),
 );
+const largeString = /"(?:data:[\w/+.-]+;base64,)?[A-Za-z0-9+/=_-]{200000,}"/g;
 const mimeTypes: Readonly<Record<string, string>> = {
 	avif: 'image/avif',
 	jpeg: 'image/jpeg',
@@ -34,7 +37,7 @@ async function buildFrameRuntime(): Promise<string> {
 		envDir: false,
 		publicDir: false,
 		logLevel: 'warn',
-		plugins: [obfuscateChunks(obfuscationSeed)],
+		plugins: [clientPaths(), merp(nuggetsMerpOptions())],
 		build: {
 			write: false,
 			minify: true,
@@ -53,69 +56,30 @@ async function buildFrameRuntime(): Promise<string> {
 }
 
 function replaceAssets(source: string, assets: Readonly<Record<string, string>>): string {
-	return source.replace(/(?<=["'(])\/[\w./-]+\.(?:avif|jpeg|png|svg|webmanifest)\b/g, (path) => {
+	return source.replace(/(?<=["'`(])\/[\w./-]+\.(?:avif|jpeg|png|svg|webmanifest)\b/g, (path) => {
 		return assets[path] ?? path;
 	});
 }
 
-function escapedStringLiteral(value: string): string {
-	let output = '"';
-	for (let index = 0; index < value.length; index++) {
-		const code = value.charCodeAt(index);
-		output +=
-			code < 256
-				? `\\x${code.toString(16).padStart(2, '0')}`
-				: `\\u${code.toString(16).padStart(4, '0')}`;
-	}
-	return `${output}"`;
+function extractLargeStrings(source: string): { code: string; data: string[] } {
+	const global = `globalThis.${obfuscatedName('static:data-global')}`;
+	const data: string[] = [];
+	const code = source.replace(largeString, (literal) => {
+		const index = data.length;
+		data.push(`(${global}||=[])[${index}]=${literal};`);
+		return `${global}[${index}]`;
+	});
+	return { code, data };
 }
 
 export function staticBuild({
 	single,
-	scramjetDist,
-	controllerDist,
+	runtime,
 }: {
 	single: boolean;
-	scramjetDist: string;
-	controllerDist: string;
+	runtime: VendorRuntime;
 }): Plugin {
 	let publicDir = '';
-	let assets:
-		| Promise<{
-				readonly publicAssets: Readonly<Record<string, string>>;
-				readonly module: string;
-				readonly replacements: ReadonlyMap<string, string>;
-		  }>
-		| undefined;
-	const staticAssets = () =>
-		(assets ??= readPublicFiles(publicDir).then((files) => {
-			const publicAssets: Record<string, string> = {};
-			const replacements = new Map<string, string>();
-			const declarations: string[] = [];
-			const entries: string[] = [];
-			let index = 0;
-			for (const [file, source] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
-				const type = mimeTypes[file.split('.').at(-1) ?? ''];
-				if (!type) continue;
-				const data = dataUrl(type, source);
-				const original = `/${file}`;
-				const alias = routePath(original);
-				const variable = `asset${index}`;
-				const token = `__NUGGETS_STATIC_ASSET_${index}__`;
-				declarations.push(`const ${variable} = ${JSON.stringify(token)};`);
-				replacements.set(token, data);
-				entries.push(`${JSON.stringify(original)}: ${variable}`);
-				if (alias !== original) entries.push(`${JSON.stringify(alias)}: ${variable}`);
-				publicAssets[original] = data;
-				publicAssets[alias] = data;
-				index++;
-			}
-			return {
-				publicAssets,
-				module: `${declarations.join('')}export const assets = {${entries.join(',')}};`,
-				replacements,
-			};
-		}));
 	return {
 		name: 'nuggets-static-build',
 		enforce: 'post',
@@ -123,13 +87,10 @@ export function staticBuild({
 		configResolved(config) {
 			publicDir = config.publicDir;
 		},
-		async load(id) {
+		load(id) {
 			if (id === catalogWorker) {
 				return `import InlineCatalogWorker from './worker?worker&inline';
 export function startCatalogWorker() { return new InlineCatalogWorker(); }`;
-			}
-			if (id === assetModule) {
-				return (await staticAssets()).module;
 			}
 			if (single && id === frameRuntimeModule) {
 				return `export const frameRuntime = ${JSON.stringify('__NUGGETS_FRAME_RUNTIME__')};`;
@@ -144,17 +105,39 @@ export const wasmPath = ${JSON.stringify('__NUGGETS_STATIC_WASM__')};`;
 				const page = bundle['index.html'];
 				if (page?.type !== 'asset')
 					throw new Error('Static build did not emit index.html.');
-				const { publicAssets: publicFiles, replacements } = await staticAssets();
-				const vendor = single
-					? undefined
-					: await runtimeFiles({ scramjetDist, controllerDist });
-				const api = vendor?.get('/controller/controller.api.js') ?? '';
-				const wasm = vendor?.get('/scramjet/scramjet.wasm') ?? '';
-				const allReplacements = new Map(replacements);
+				const external: string[] = [];
+				const emitExternal = (
+					key: string,
+					extension: string,
+					source: string | Uint8Array,
+				): string => {
+					const hash = createHash('sha256').update(source).digest('hex').slice(0, 8);
+					const fileName = `${obfuscatedName(`static:${key}`)}-${hash}.${extension}`;
+					this.emitFile({ type: 'asset', fileName, source });
+					external.push(`/${fileName}`);
+					return `/${fileName}`;
+				};
+				const vendor = single ? undefined : await runtime.files();
+				const publicFiles: Record<string, string> = {};
+				const allReplacements = new Map<string, string>();
+				for (const [file, source] of await readPublicFiles(publicDir)) {
+					const type = mimeTypes[file.split('.').at(-1) ?? ''];
+					if (!type) continue;
+					const url = dataUrl(type, source);
+					publicFiles[`/${file}`] = url;
+					publicFiles[routePath(`/${file}`)] = url;
+				}
 				allReplacements.set(
 					'__NUGGETS_STATIC_CONTROLLER_API__',
-					single ? '' : dataUrl('text/javascript', api),
+					single
+						? ''
+						: emitExternal(
+								'controller-api',
+								'js',
+								vendor?.get('/controller/controller.api.js') ?? '',
+							),
 				);
+				const wasm = vendor?.get('/scramjet/scramjet.wasm') ?? '';
 				allReplacements.set(
 					'__NUGGETS_STATIC_WASM__',
 					single ? '' : dataUrl('application/wasm', wasm),
@@ -164,10 +147,10 @@ export const wasmPath = ${JSON.stringify('__NUGGETS_STATIC_WASM__')};`;
 				}
 				for (const output of Object.values(bundle)) {
 					if (output.type !== 'chunk') continue;
-					let code = output.code;
+					let code = replaceAssets(output.code, publicFiles);
 					for (const [token, value] of allReplacements) {
 						const literal = JSON.stringify(value);
-						code = code.replaceAll(escapedStringLiteral(token), () => literal);
+						code = code.replace(new RegExp(`(["'\`])${token}\\1`, 'g'), () => literal);
 					}
 					output.code = code;
 				}
@@ -176,29 +159,51 @@ export const wasmPath = ${JSON.stringify('__NUGGETS_STATIC_WASM__')};`;
 					publicFiles,
 				);
 				for (const [file, output] of Object.entries(bundle)) {
-					if (file === 'index.html') continue;
+					if (file === 'index.html' || external.includes(`/${file}`)) continue;
 					const url = `/${file}`;
 					if (
 						output.type === 'chunk' &&
 						output.isEntry &&
 						html.includes(`src="${url}"`)
 					) {
-						const source = output.code.replace(/<\/script/gi, '<\\/script');
-						const tag = `<script type="module">${source}</script>`;
-						html = html.replace(
-							new RegExp(`<script\\b[^>]*src="${url}"[^>]*></script>`),
-							() => tag,
-						);
+						if (single) {
+							const source = output.code
+								.replaceAll('<!--', '<\\x21--')
+								.replace(/<\/script/gi, '<\\/script');
+							const tag = `<script type="module">${source}</script>`;
+							html = html.replace(
+								new RegExp(`<script\\b[^>]*src="${url}"[^>]*></script>`),
+								() => tag,
+							);
+						} else {
+							const { code, data } = extractLargeStrings(output.code);
+							const dataTags = data
+								.map((script, index) => {
+									const url = emitExternal(`data:${index}`, 'js', script);
+									return `<script defer src="${url}"></script>`;
+								})
+								.join('');
+							const target = emitExternal('js', 'js', code);
+							html = html.replace(
+								new RegExp(`<script\\b[^>]*src="${url}"[^>]*></script>`),
+								() => `${dataTags}<script type="module" src="${target}"></script>`,
+							);
+						}
 					} else if (
 						output.type === 'asset' &&
 						file.endsWith('.css') &&
 						html.includes(`href="${url}"`)
 					) {
 						const source = replaceAssets(output.source.toString(), publicFiles);
-						html = html.replace(
-							new RegExp(`<link\\b[^>]*href="${url}"[^>]*>`),
-							() => `<style>${source.replace(/<\/style/gi, '<\\/style')}</style>`,
-						);
+						if (single) {
+							html = html.replace(
+								new RegExp(`<link\\b[^>]*href="${url}"[^>]*>`),
+								() => `<style>${source.replace(/<\/style/gi, '<\\/style')}</style>`,
+							);
+						} else {
+							const target = emitExternal('css', 'css', source);
+							html = html.replace(`href="${url}"`, () => `href="${target}"`);
+						}
 					} else {
 						throw new Error(`Unexpected external asset in static build: ${file}`);
 					}
@@ -215,7 +220,8 @@ export const wasmPath = ${JSON.stringify('__NUGGETS_STATIC_WASM__')};`;
 				};
 				const source = await buildProxyWorker({
 					dev: false,
-					assets: [],
+					nameMap: runtime.nameMap,
+					assets: external,
 					version: shellVersion(new Map(Object.entries({ html, sw, ...scripts }))),
 					scripts,
 				});

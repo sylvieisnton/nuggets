@@ -10,6 +10,7 @@ export type SitePopupContent = {
 
 export type SitePopupOptions = {
 	readonly id: string;
+	readonly className: string;
 	readonly label: string;
 	readonly mount: (panel: HTMLElement, isDestroyed: () => boolean) => SitePopupContent;
 };
@@ -65,7 +66,7 @@ export function createSitePopupController(options: SitePopupOptions) {
 
 	function createPopup(anchor: HTMLElement): SitePopup {
 		const panel = document.createElement('div');
-		panel.className = `popup chrome-popup ${options.id}`;
+		panel.className = `popup chrome-popup ${options.className}`;
 		panel.id = options.id;
 		panel.setAttribute('role', 'dialog');
 		panel.setAttribute('aria-label', options.label);

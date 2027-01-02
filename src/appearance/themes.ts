@@ -1,3 +1,4 @@
+import { scrambleFamily } from '../shared/build-secrets';
 import '@fontsource-variable/inter';
 import { storage } from '../shared/storage';
 import {
@@ -85,7 +86,8 @@ export function accentColor(value: string | undefined): string | undefined {
 	return isAccent(value) ? accents[value] : undefined;
 }
 
-const defaultFont = "'Inter Variable', sans-serif";
+const fonts = "'Inter Variable', sans-serif";
+const defaultFont = scrambleFamily ? `'${scrambleFamily}', ${fonts}` : fonts;
 const defaultAccent = accents.Peach;
 
 type AccentContext = { color?: string; mode?: BackgroundMode };

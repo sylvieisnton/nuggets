@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Button, Card, Glyph } from '../../pages/ui';
-import { bundledAsset } from '../../shared/bundled-asset';
+import { logo } from '../../shared/paths';
 import { ThemeGallery } from '../theme-gallery-view';
 import { ThemeModeControl } from '../theme-mode-control';
 import { wallpaperControls } from '../wallpaper';
@@ -43,7 +43,7 @@ export function ThemesCard(props: ThemesCardProps): JSX.Element {
 					{props.controls.image}
 					<div class="nuggets-page-data-image-actions">
 						<Button
-							part="button"
+							className="nuggets-page-button"
 							label="Upload image"
 							action={() => props.refs.imageFileInput.click()}
 						/>
@@ -90,7 +90,7 @@ export function ThemesCard(props: ThemesCardProps): JSX.Element {
 			>
 				<div class="nuggets-page-preview-center">
 					<div class="nuggets-page-preview-brand">
-						<img src={bundledAsset('/nuggets.png')} alt="" />
+						<img src={logo} alt="" />
 						Nuggets
 					</div>
 					<div class="nuggets-page-preview-search">

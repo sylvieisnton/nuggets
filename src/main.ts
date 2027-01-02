@@ -54,8 +54,11 @@ import { initBrowserMenu } from './app/browser-menu';
 import { initKeyboardShortcuts } from './app/keyboard-shortcuts';
 import { registerCorePaletteActions } from './app/palette-actions';
 import { bindTabMenus } from './app/tab-menus';
+import { settingName } from './shared/storage-key';
+import { startTextScramble } from './shared/text-scramble';
 
 const dialog = document.querySelector('dialog')! as HTMLDialogElement;
+startTextScramble();
 mountToast($('toast'));
 const dialogController = mountStartDialog(dialog, { refreshEngine: renderEngine });
 window.addEventListener('notice', (e) => notice((e as CustomEvent).detail));
@@ -158,10 +161,11 @@ new ResizeObserver(() => layout.revealActiveTab()).observe(
 	document.querySelector('body > header')!,
 );
 window.addEventListener('storage', (event) => {
-	if (event.key === 'siteIcons') return refreshShortcutIcons();
-	if (event.key === gamesCacheKey) return;
-	if (event.key === customEnginesKey) refreshEngines();
-	if (event.key === pageSidebarKey || event.key === gamesSidebarKey) {
+	const key = event.key === null ? null : settingName(event.key);
+	if (key === 'siteIcons') return refreshShortcutIcons();
+	if (key === gamesCacheKey) return;
+	if (key === customEnginesKey) refreshEngines();
+	if (key === pageSidebarKey || key === gamesSidebarKey) {
 		const container = internal.activeInternalHost();
 		if (container) syncPageSidebar(container);
 		return;
